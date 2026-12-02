@@ -1,3 +1,10 @@
+-- |
+-- Vectors of 'Maybe' values.
+--
+-- A vector of type @x (Maybe a)@ is stored as a mask of 'Just' lanes
+-- together with a vector of payloads (lanes that are 'Nothing' hold a
+-- 'Data.Default.def' value). The primed functions are lane-wise counterparts
+-- of the functions in "Data.Maybe".
 module Data.Simdy.Maybe where
 import           Data.Default (Default)
 import qualified Data.Simdy.Internal.Class as Internal

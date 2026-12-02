@@ -3,15 +3,18 @@
 -- SIMD-accelerated operations on generic vectors (any 'SIMDVector' instance).
 --
 -- These functions use stream fusion via "Data.Simdy.Vector.Stream".
--- Each operation takes both a SIMD-width function (operating on @f a@) and
--- a scalar function (operating on @a@), so the SIMD path handles the bulk
--- of the work while the scalar path processes any remainder elements.
+-- The SIMD path handles the bulk of the work, and the scalar path processes
+-- any remainder elements. Most operations take a single rank-2 function
+-- (@forall xx. SIMD xx => ...@) that is used for both paths; the
+-- @D@-suffixed variants (e.g. 'mapD') take a SIMD-width function
+-- (operating on @f a@) and a scalar function (operating on @a@) separately.
 --
--- The SIMD vector type @f@ is typically inferred or specified via @TypeApplications@:
+-- The SIMD vector type @f@ is typically specified via @TypeApplications@:
 --
 -- @
 -- import "Data.Simdy.Vector.Generic" as G
--- result = G.map \@X4 simdFn scalarFn myVector
+-- result = G.map \@X4 simdFn myVector
+-- result' = G.mapD \@X4 simdFn scalarFn myVector
 -- @
 module Data.Simdy.Vector.Generic
   ( -- * Type classes

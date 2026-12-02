@@ -1,12 +1,12 @@
 -- |
--- SIMD-aware stream bundles for fusion.
+-- Conversion between @vector@ vectors and SIMD-aware streams
+-- ('Data.Simdy.Internal.Stream.Stream').
 --
--- A 'Stream' is a stream that can step either one SIMD vector at a time
--- ('sMultiStep') or one scalar at a time ('sStep'), enabling efficient
--- processing of vectors whose length is not a multiple of the SIMD width.
+-- 'stream' and 'mstream' read a (mutable) vector as a 'Stream';
+-- 'munstream' and 'unstreamAsNew' write a 'Stream' into a new vector.
 --
 -- This module follows the stream fusion approach of the @vector@ library.
--- Rewrite rules eliminate intermediate 'Stream' allocations:
+-- Rewrite rules eliminate intermediate vectors:
 --
 -- @
 -- stream (new (unstreamAsNew s)) = s
@@ -61,7 +61,7 @@ mstream !v = MkStream multiStep step 0 (VGM.length v)
       let !j = i + 1
       pure (j, x)
 
--- | Write a bundle into a new mutable vector.
+-- | Write a stream into a new mutable vector.
 {-# INLINE [1] munstream #-}
 munstream :: forall f m v a. (PrimMonad m, SIMDMVector v f a) => Stream m f a -> m (v (PrimState m) a)
 munstream (MkStream multiStep step s0 n) = do
@@ -82,7 +82,7 @@ munstream (MkStream multiStep step s0 n) = do
   loopMulti 0 s0
   pure v
 
--- | Write a pure bundle into a new mutable vector.
+-- | Write a pure stream into a new mutable vector.
 {-# INLINE unstreamAsMutable #-}
 unstreamAsMutable :: (PrimMonad m, SIMDMVector v f a) => Stream Identity f a -> m (v (PrimState m) a)
 unstreamAsMutable = munstream . lift
@@ -90,7 +90,7 @@ unstreamAsMutable = munstream . lift
 -- | Delayed vector construction, used internally by stream fusion.
 data New v a = MkNew (forall s. ST s (VG.Mutable v s a))
 
--- | Convert a pure bundle into a delayed vector construction.
+-- | Convert a pure stream into a delayed vector construction.
 {-# INLINE [1] unstreamAsNew #-}
 unstreamAsNew :: SIMDVector v f a => Stream Identity f a -> New v a
 unstreamAsNew s = MkNew (munstream (lift s))

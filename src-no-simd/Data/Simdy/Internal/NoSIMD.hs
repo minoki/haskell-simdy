@@ -98,7 +98,7 @@ import           Numeric.Natural (Natural)
 -- | Constraint on element types that can be stored in SIMD vectors
 -- (e.g. 'Int32', 'Float', 'Double').
 --
--- An instance of 'SIMDElement' supports basic SIMD operations (pack\/unpack\/broadcast)
+-- An instance of 'SIMDElement' supports basic SIMD operations (pack\/unpack, broadcast, select, split\/join and shuffle).
 class ( PackX2 X2 a
       , PackX4 X4 a
       , PackX8 X8 a
@@ -338,6 +338,8 @@ instance SIMDMinMax Float
 instance SIMDMinMax Double
 
 -- | Constraint for element types that support lane-wise FMA in SIMD vectors.
+--
+-- @('SIMD' f, 'SIMDFMA' a)@ implies @'FusedMultiplyAdd' (f a)@.
 class ( FusedMultiplyAdd a
       , SIMDNum a
       , FusedMultiplyAdd (X2 a)
@@ -350,6 +352,9 @@ class ( FusedMultiplyAdd a
 instance HasFMA => SIMDFMA Float
 instance HasFMA => SIMDFMA Double
 
+-- | Constraint for element types whose 'Semigroup' operation can be applied lane-wise.
+--
+-- @('SIMD' f, 'SIMDSemigroup' a)@ implies @'Semigroup' (f a)@.
 class ( Semigroup a
       , SIMDElement a
       , Semigroup (X2 a)
@@ -375,6 +380,9 @@ instance (SIMDSemigroup a0, SIMDSemigroup a1, SIMDSemigroup a2) => SIMDSemigroup
 instance (SIMDSemigroup a0, SIMDSemigroup a1, SIMDSemigroup a2, SIMDSemigroup a3) => SIMDSemigroup (a0, a1, a2, a3)
 instance (SIMDSemigroup a0, SIMDSemigroup a1, SIMDSemigroup a2, SIMDSemigroup a3, SIMDSemigroup a4) => SIMDSemigroup (a0, a1, a2, a3, a4)
 
+-- | Constraint for element types whose 'Monoid' operation can be applied lane-wise.
+--
+-- @('SIMD' f, 'SIMDMonoid' a)@ implies @'Monoid' (f a)@.
 class ( Monoid a
       , SIMDSemigroup a
       , Monoid (X2 a)
@@ -396,6 +404,8 @@ instance (SIMDMonoid a0, SIMDMonoid a1, SIMDMonoid a2) => SIMDMonoid (a0, a1, a2
 instance (SIMDMonoid a0, SIMDMonoid a1, SIMDMonoid a2, SIMDMonoid a3) => SIMDMonoid (a0, a1, a2, a3)
 instance (SIMDMonoid a0, SIMDMonoid a1, SIMDMonoid a2, SIMDMonoid a3, SIMDMonoid a4) => SIMDMonoid (a0, a1, a2, a3, a4)
 
+-- | Constraint for element types that support generating @[0, 1, 2, ...]@ vectors
+-- (used by @indexed@, @enumFromN@ and related functions).
 class ( Num a
       , SIMDElement a
       , EnumFromZero X2 a

@@ -95,7 +95,7 @@ genMod name imports comment = unlines $
   ,"-- | Constraint on element types that can be stored in SIMD vectors"
   ,"-- (e.g. 'Int32', 'Float', 'Double')."
   ,"--"
-  ,"-- An instance of 'SIMDElement' supports basic SIMD operations (pack\\/unpack\\/broadcast)"
+  ,"-- An instance of 'SIMDElement' supports basic SIMD operations (pack\\/unpack, broadcast, select, split\\/join and shuffle)."
   ,"class ( " ++ List.intercalate "\n      , "
    (["Pack" ++ x <+> x ++ " a" | x <- properVecTypes] ++
     ["Broadcast " ++ x  ++ " a" | x <- properVecTypes] ++
@@ -202,6 +202,8 @@ genMod name imports comment = unlines $
   ] ++ ["instance SIMDMinMax " ++ a | a <- intishTypes ++ ["Float","Double"]] ++
   [""
   ,"-- | Constraint for element types that support lane-wise FMA in SIMD vectors."
+  ,"--"
+  ,"-- @('SIMD' f, 'SIMDFMA' a)@ implies @'FusedMultiplyAdd' (f a)@."
   ,"class ( " ++ List.intercalate "\n      , "
    (["FusedMultiplyAdd a", "SIMDNum a"] ++
     ["FusedMultiplyAdd (" ++ x  ++ " a)" | x <- properVecTypes]
@@ -209,6 +211,9 @@ genMod name imports comment = unlines $
   ,"instance HasFMA => SIMDFMA Float"
   ,"instance HasFMA => SIMDFMA Double"
   ,""
+  ,"-- | Constraint for element types whose 'Semigroup' operation can be applied lane-wise."
+  ,"--"
+  ,"-- @('SIMD' f, 'SIMDSemigroup' a)@ implies @'Semigroup' (f a)@."
   ,"class ( " ++ List.intercalate "\n      , "
    (["Semigroup a", "SIMDElement a"] ++
     ["Semigroup (" ++ x  ++ " a)" | x <- properVecTypes]
@@ -229,6 +234,9 @@ genMod name imports comment = unlines $
   ,"instance (SIMDSemigroup a0, SIMDSemigroup a1, SIMDSemigroup a2, SIMDSemigroup a3) => SIMDSemigroup (a0, a1, a2, a3)"
   ,"instance (SIMDSemigroup a0, SIMDSemigroup a1, SIMDSemigroup a2, SIMDSemigroup a3, SIMDSemigroup a4) => SIMDSemigroup (a0, a1, a2, a3, a4)"
   ,""
+  ,"-- | Constraint for element types whose 'Monoid' operation can be applied lane-wise."
+  ,"--"
+  ,"-- @('SIMD' f, 'SIMDMonoid' a)@ implies @'Monoid' (f a)@."
   ,"class ( " ++ List.intercalate "\n      , "
    (["Monoid a", "SIMDSemigroup a"] ++
     ["Monoid (" ++ x  ++ " a)" | x <- properVecTypes]
@@ -245,6 +253,8 @@ genMod name imports comment = unlines $
   ,"instance (SIMDMonoid a0, SIMDMonoid a1, SIMDMonoid a2, SIMDMonoid a3) => SIMDMonoid (a0, a1, a2, a3)"
   ,"instance (SIMDMonoid a0, SIMDMonoid a1, SIMDMonoid a2, SIMDMonoid a3, SIMDMonoid a4) => SIMDMonoid (a0, a1, a2, a3, a4)"
   ,""
+  ,"-- | Constraint for element types that support generating @[0, 1, 2, ...]@ vectors"
+  ,"-- (used by @indexed@, @enumFromN@ and related functions)."
   ,"class ( " ++ List.intercalate "\n      , "
    (["Num a", "SIMDElement a"] ++
     ["EnumFromZero " ++ x  ++ " a" | x <- properVecTypes]

@@ -145,6 +145,23 @@ class SIMDBoolean a => SIMDBits a
 instance (SIMD x, SIMDBits a) => BitShift (x a) -- pseudocode
 ```
 
+Other operations follow the same pattern: an element-type class `SIMDFoo` makes `Foo (x a)` available for every `SIMD x`.
+
+| Element-type class | Instance on `x a` | Module |
+| --- | --- | --- |
+| `SIMDMinMax` | `MinMax` (`min`, `max`, `minimumNumber`, `maximumNumber`; IEEE 754-2019 semantics for floating-point) | `Data.Simdy.MinMax` |
+| `SIMDFMA` | `FusedMultiplyAdd` (available only if FMA is enabled at compile time; see `HasFMA`) | `Data.Simdy.FMA` |
+| `SIMDSemigroup`, `SIMDMonoid` | `Semigroup`, `Monoid` (for `Sum`, `Product`, `Min`, `Max`, `All`, `Any`, tuples, ...) | `Data.Simdy.Semigroup`, `Data.Simdy.Monoid` |
+| `SIMDPrim`, `SIMDStorable` | reading/writing vectors from/to byte arrays and pointers | `Data.Simdy` |
+
+Other modules include:
+
+* `Data.Simdy.Horizontal`: reductions across lanes (`horizontalSum`, `horizontalMin`, `horizontalAnd`, ...).
+* `Data.Simdy.Mask`: comparisons, selection, and conversion between masks and integers (`maskToWord8`, `maskFromNatural`, ...).
+* `Data.Simdy.Shuffle`: rearranging lanes by compile-time indices (requires the type-checker plugin `-fplugin=Data.Simdy.Shuffle.Plugin` from the `simdy:plugin` sublibrary).
+* `Data.Simdy.Tuple`, `Data.Simdy.Maybe`: vectors of tuples and `Maybe`, stored as structures of vectors.
+* `Data.Simdy.Stream`, `Data.Simdy.Vector.Generic`, `Data.Simdy.Vector.Unboxed`: bulk operations on the `vector` package's vectors with stream fusion.
+
 ## Supported compilers and architectures
 
 This library requires a modern GHC (9.8.3 at minimum). Some later point releases are also excluded because of compiler bugs; see the comment at the top of `simdy.cabal` for the list and the corresponding GHC issues. SIMD functionality is only available on certain architectures. However, you can always use a non-SIMD implementation of the data types by enabling the `no-simd` package flag.

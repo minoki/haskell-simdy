@@ -19,7 +19,7 @@ data Stream m x a = forall s. MkStream
   , sSize         :: !Int             -- ^ Total number of scalar elements.
   }
 
--- | Consume all elements of a bundle, discarding the results.
+-- | Consume all elements of a stream, discarding the results.
 {-# INLINE [1] consume #-}
 consume :: forall x m a. (Monad m, KnownSIMDLength x) => Stream m x a -> m ()
 consume (MkStream multiStep step s0 n) = loop n s0
@@ -31,7 +31,7 @@ consume (MkStream multiStep step s0 n) = loop n s0
                            loop (i - 1) s'
               | otherwise = pure ()
 
--- | Create a bundle of @n@ copies of a value.
+-- | Create a stream of @n@ copies of a value.
 {-# INLINE [1] replicate #-}
 replicate :: forall x m a. (Monad m, KnownSIMDLength x, Broadcast x a) => Int -> a -> Stream m x a
 replicate !n !x = MkStream multiStep step (broadcast @x x) n
@@ -69,7 +69,7 @@ mapMD vf f (MkStream vg g s0 n) = MkStream multiStep step s0 n
 mapMD_ :: forall x m a b. (Monad m, KnownSIMDLength x) => (x a -> m (x b)) -> (a -> m b) -> Stream m x a -> m ()
 mapMD_ vf f = consume . mapMD vf f
 
--- | Monadic element-wise combination of two bundles.
+-- | Monadic element-wise combination of two streams.
 {-# INLINE [1] zipWithMD #-}
 zipWithMD :: forall x m a b c. Monad m => (x a -> x b -> m (x c)) -> (a -> b -> m c) -> Stream m x a -> Stream m x b -> Stream m x c
 zipWithMD vf f (MkStream vg g init0 n0) (MkStream vh h init1 n1)
@@ -93,7 +93,7 @@ zipWithMD vf f (MkStream vg g init0 n0) (MkStream vh h init1 n1)
 zipWithMD_ :: forall x m a b c. (Monad m, KnownSIMDLength x) => (x a -> x b -> m (x c)) -> (a -> b -> m c) -> Stream m x a -> Stream m x b -> m ()
 zipWithMD_ vf f a b = consume (zipWithMD vf f a b)
 
--- | Monadic element-wise combination of three bundles.
+-- | Monadic element-wise combination of three streams.
 -- INLINE_FUSED
 {-# INLINE [1] zipWith3MD #-}
 zipWith3MD :: forall x m a b c d. Monad m => (x a -> x b -> x c -> m (x d)) -> (a -> b -> c -> m d) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d
@@ -115,7 +115,7 @@ zipWith3MD vf f (MkStream vg0 g0 init0 n0) (MkStream vg1 g1 init1 n1) (MkStream 
                            b <- f a0 a1 a2
                            pure ((s0', s1', s2'), b)
 
--- | Monadic element-wise combination of four bundles.
+-- | Monadic element-wise combination of four streams.
 {-# INLINE zipWith4MD #-}
 zipWith4MD :: forall x m a b c d e. (Monad m, LiftConstructor x) => (x a -> x b -> x c -> x d -> m (x e)) -> (a -> b -> c -> d -> m e) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e
 zipWith4MD vf f sa sb sc sd = zipWithMD vf' (\(a,b) (c,d) -> f a b c d) (zip sa sb) (zip sc sd)
@@ -124,7 +124,7 @@ zipWith4MD vf f sa sb sc sd = zipWithMD vf' (\(a,b) (c,d) -> f a b c d) (zip sa 
                   (a,b) -> case deconstructTuple2 cd of
                              (c,d) -> vf a b c d
 
--- | Monadic element-wise combination of five bundles.
+-- | Monadic element-wise combination of five streams.
 {-# INLINE zipWith5MD #-}
 zipWith5MD :: forall x m a b c d e f. (Monad m, LiftConstructor x) => (x a -> x b -> x c -> x d -> x e -> m (x f)) -> (a -> b -> c -> d -> e -> m f) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x f
 zipWith5MD vf f sa sb sc sd se = zipWithMD vf' (\(a,b,c) (d,e) -> f a b c d e) (zip3 sa sb sc) (zip sd se)
@@ -133,7 +133,7 @@ zipWith5MD vf f sa sb sc sd se = zipWithMD vf' (\(a,b,c) (d,e) -> f a b c d e) (
                    (a,b,c) -> case deconstructTuple2 de of
                                 (d,e) -> vf a b c d e
 
--- | Monadic element-wise combination of six bundles.
+-- | Monadic element-wise combination of six streams.
 {-# INLINE zipWith6MD #-}
 zipWith6MD :: forall x m a b c d e f g. (Monad m, LiftConstructor x) => (x a -> x b -> x c -> x d -> x e -> x f -> m (x g)) -> (a -> b -> c -> d -> e -> f -> m g) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x f -> Stream m x g
 zipWith6MD vf fn sa sb sc sd se sf = zipWithMD vf' (\(a,b,c) (d,e,f) -> fn a b c d e f) (zip3 sa sb sc) (zip3 sd se sf)
@@ -142,52 +142,52 @@ zipWith6MD vf fn sa sb sc sd se sf = zipWithMD vf' (\(a,b,c) (d,e,f) -> fn a b c
                     (a,b,c) -> case deconstructTuple3 def of
                                  (d,e,f) -> vf a b c d e f
 
--- | Element-wise combination of two bundles (pure version).
+-- | Element-wise combination of two streams (pure version).
 {-# INLINE zipWithD #-}
 zipWithD :: forall x m a b c. Monad m => (x a -> x b -> x c) -> (a -> b -> c) -> Stream m x a -> Stream m x b -> Stream m x c
 zipWithD vf f = zipWithMD (\a b -> pure (vf a b)) (\a b -> pure (f a b))
 
--- | Element-wise combination of three bundles.
+-- | Element-wise combination of three streams.
 {-# INLINE zipWith3D #-}
 zipWith3D :: forall x m a b c d. Monad m => (x a -> x b -> x c -> x d) -> (a -> b -> c -> d) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d
 zipWith3D vf f = zipWith3MD (\a b c -> pure (vf a b c)) (\a b c -> pure (f a b c))
 
--- | Element-wise combination of four bundles.
+-- | Element-wise combination of four streams.
 {-# INLINE zipWith4D #-}
 zipWith4D :: forall x m a b c d e. (Monad m, LiftConstructor x) => (x a -> x b -> x c -> x d -> x e) -> (a -> b -> c -> d -> e) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e
 zipWith4D vf f = zipWith4MD (\a b c d -> pure (vf a b c d)) (\a b c d -> pure (f a b c d))
 
--- | Element-wise combination of five bundles.
+-- | Element-wise combination of five streams.
 {-# INLINE zipWith5D #-}
 zipWith5D :: forall x m a b c d e f. (Monad m, LiftConstructor x) => (x a -> x b -> x c -> x d -> x e -> x f) -> (a -> b -> c -> d -> e -> f) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x f
 zipWith5D vf f = zipWith5MD (\a b c d e -> pure (vf a b c d e)) (\a b c d e -> pure (f a b c d e))
 
--- | Element-wise combination of six bundles.
+-- | Element-wise combination of six streams.
 {-# INLINE zipWith6D #-}
 zipWith6D :: forall x m a b c d e f g. (Monad m, LiftConstructor x) => (x a -> x b -> x c -> x d -> x e -> x f -> x g) -> (a -> b -> c -> d -> e -> f -> g) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x f -> Stream m x g
 zipWith6D vf fn = zipWith6MD (\a b c d e f -> pure (vf a b c d e f)) (\a b c d e f -> pure (fn a b c d e f))
 
--- | Zip two bundles into a bundle of pairs.
+-- | Zip two streams into a stream of pairs.
 {-# INLINE zip #-}
 zip :: forall x m a b. (Monad m, LiftConstructor x) => Stream m x a -> Stream m x b -> Stream m x (a, b)
 zip = zipWithD mkTuple2 (,)
 
--- | Zip three bundles into a bundle of 3-tuples.
+-- | Zip three streams into a stream of 3-tuples.
 {-# INLINE zip3 #-}
 zip3 :: forall x m a b c. (Monad m, LiftConstructor x) => Stream m x a -> Stream m x b -> Stream m x c -> Stream m x (a, b, c)
 zip3 = zipWith3D mkTuple3 (,,)
 
--- | Zip four bundles into a bundle of 4-tuples.
+-- | Zip four streams into a stream of 4-tuples.
 {-# INLINE zip4 #-}
 zip4 :: forall x m a b c d. (Monad m, LiftConstructor x) => Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x (a, b, c, d)
 zip4 = zipWith4D mkTuple4 (,,,)
 
--- | Zip five bundles into a bundle of 5-tuples.
+-- | Zip five streams into a stream of 5-tuples.
 {-# INLINE zip5 #-}
 zip5 :: forall x m a b c d e. (Monad m, LiftConstructor x) => Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x (a, b, c, d, e)
 zip5 = zipWith5D mkTuple5 (,,,,)
 
--- | Zip six bundles into a bundle of 6-tuples.
+-- | Zip six streams into a stream of 6-tuples.
 {-# INLINE zip6 #-}
 zip6 :: forall x m a b c d e f. (Monad m, LiftConstructor x) => Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x f -> Stream m x (a, b, c, d, e, f)
 zip6 = zipWith6D mkTuple6 (,,,,,)
@@ -241,7 +241,7 @@ indexed (MkStream vf f s0 n) = MkStream multiStep step (s0, 0, enumFromZero @x @
 
 -- indexedR :: (Monad m, Num i) => i -> Stream m x a -> Stream m x (i, a)
 
--- | Generate a bundle of @n@ consecutive values starting from @i0@: @[i0, i0+1, ..., i0+n-1]@.
+-- | Generate a stream of @n@ consecutive values starting from @i0@: @[i0, i0+1, ..., i0+n-1]@.
 {-# INLINE [1] enumFromN #-}
 enumFromN :: forall x m a. (Monad m, EnumFromZero x a) => a -> Int -> Stream m x a
 enumFromN i0 !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` broadcast i0) n
@@ -271,7 +271,7 @@ enumFromStepN i0 s !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` 
     step (!i, k) = do let !i' = i + s
                       pure ((i', k), i)
 
--- | Lift a pure bundle into an arbitrary monad.
+-- | Lift a pure stream into an arbitrary monad.
 {-# INLINE [1] lift #-}
 lift :: forall x m a. Monad m => Stream Identity x a -> Stream m x a
 lift (MkStream multiStep step s0 n) = MkStream (pure . runIdentity . multiStep) (pure . runIdentity . step) s0 n

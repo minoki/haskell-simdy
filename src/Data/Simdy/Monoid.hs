@@ -1,3 +1,9 @@
+-- |
+-- Lane-wise 'Monoid' instances for SIMD vectors.
+--
+-- @(SIMD x, 'SIMDMonoid' a)@ implies @'Monoid' (x a)@, where @'mempty'@
+-- has 'mempty' in every lane. This module re-exports the newtypes for which
+-- 'SIMDMonoid' instances are provided.
 module Data.Simdy.Monoid
   ( Semigroup (..)
   , Monoid (..)
