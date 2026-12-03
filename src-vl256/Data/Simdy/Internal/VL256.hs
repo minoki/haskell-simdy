@@ -182,6 +182,12 @@ instance SIMDEq Word64
 instance SIMDEq Float
 instance SIMDEq Double
 instance SIMDEq Bool
+instance SIMDEq ()
+instance (SIMDEq a0, SIMDEq a1) => SIMDEq (a0, a1)
+instance (SIMDEq a0, SIMDEq a1, SIMDEq a2) => SIMDEq (a0, a1, a2)
+instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3) => SIMDEq (a0, a1, a2, a3)
+instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3, SIMDEq a4) => SIMDEq (a0, a1, a2, a3, a4)
+instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3, SIMDEq a4, SIMDEq a5) => SIMDEq (a0, a1, a2, a3, a4, a5)
 
 -- | Constraint for element types that support lane-wise ordering comparison.
 --

@@ -265,6 +265,11 @@ gen !vecCount !maxBits
        ,"instance SelectableF " ++ tyCon ++ " () where"
        ,"  selectF _ _ _ = MkUnit" ++ tyCon
        ,"  {-# INLINE selectF #-}"
+       ,"instance EquatableF " ++ tyCon ++ " () where"
+       ,"  eqF _ _ = broadcast True"
+       ,"  neF _ _ = broadcast False"
+       ,"  {-# INLINE eqF #-}"
+       ,"  {-# INLINE neF #-}"
        ,"instance (" ++ commaSep ["i" ++ show i ++ " < " ++ show vecCount | i <- [0..vecCount-1]] ++ ") => UnaryShuffleT '[" ++ commaSep ["i" ++ show i | i <- [0..vecCount-1]] ++ "] " ++ tyCon ++ " () where"
        ,"  unaryShuffle _ = MkUnit" ++ tyCon
        ,"  {-# INLINE unaryShuffle #-}"
@@ -884,6 +889,11 @@ gen !vecCount !maxBits
         ,"instance (" ++ commaSep ["SelectableF " ++ tyCon ++ " a" ++ show i | i <- [0..n-1]] ++ ") => SelectableF " ++ tyCon ++ " (" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ ") where"
         ,"  selectF !cond (MkTuple" ++ show n ++ tyCon ++ " " ++ spaceSep ["x" ++ show i | i <- [0..n-1]] ++ ") (MkTuple" ++ show n ++ tyCon ++ " " ++ spaceSep ["y" ++ show i | i <- [0..n-1]] ++ ") = MkTuple" ++ show n ++ tyCon ++ " " ++ spaceSep ["(selectF cond x" ++ show i ++ " y" ++ show i ++ ")" | i <- [0..n-1]]
         ,"  {-# INLINE selectF #-}"
+        ,"instance (" ++ commaSep ["EquatableF " ++ tyCon ++ " a" ++ show i | i <- [0..n-1]] ++ ") => EquatableF " ++ tyCon ++ " (" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ ") where"
+        ,"  eqF (MkTuple" ++ show n ++ tyCon <+> spaceSep ["x" ++ show i | i <- [0..n-1]] ++ ") (MkTuple" ++ show n ++ tyCon <+> spaceSep ["y" ++ show i | i <- [0..n-1]] ++ ") = " ++ List.intercalate " B..&. " ["eqF x" ++ show i ++ " y" ++ show i | i <- [0..n-1]]
+        ,"  neF (MkTuple" ++ show n ++ tyCon <+> spaceSep ["x" ++ show i | i <- [0..n-1]] ++ ") (MkTuple" ++ show n ++ tyCon <+> spaceSep ["y" ++ show i | i <- [0..n-1]] ++ ") = " ++ List.intercalate " B..|. " ["neF x" ++ show i ++ " y" ++ show i | i <- [0..n-1]]
+        ,"  {-# INLINE eqF #-}"
+        ,"  {-# INLINE neF #-}"
         ,"instance (" ++ commaSep ["UnaryShuffleT indices " ++ tyCon ++ " a" ++ show i | i <- [0..n-1]] ++ ") => UnaryShuffleT indices " ++ tyCon ++ " (" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ ") where"
         ,"  unaryShuffle (MkTuple" ++ show n ++ tyCon <+> spaceSep ["x" ++ show i | i <- [0..n-1]] ++ ") = MkTuple" ++ show n ++ tyCon ++ " " ++ spaceSep ["(unaryShuffle @indices x" ++ show i ++ ")" | i <- [0..n-1]]
         ,"  {-# INLINE unaryShuffle #-}"

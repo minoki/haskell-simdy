@@ -1221,6 +1221,11 @@ instance Broadcast X64 () where
 instance SelectableF X64 () where
   selectF _ _ _ = MkUnitX64
   {-# INLINE selectF #-}
+instance EquatableF X64 () where
+  eqF _ _ = broadcast True
+  neF _ _ = broadcast False
+  {-# INLINE eqF #-}
+  {-# INLINE neF #-}
 instance (i0 < 64, i1 < 64, i2 < 64, i3 < 64, i4 < 64, i5 < 64, i6 < 64, i7 < 64, i8 < 64, i9 < 64, i10 < 64, i11 < 64, i12 < 64, i13 < 64, i14 < 64, i15 < 64, i16 < 64, i17 < 64, i18 < 64, i19 < 64, i20 < 64, i21 < 64, i22 < 64, i23 < 64, i24 < 64, i25 < 64, i26 < 64, i27 < 64, i28 < 64, i29 < 64, i30 < 64, i31 < 64, i32 < 64, i33 < 64, i34 < 64, i35 < 64, i36 < 64, i37 < 64, i38 < 64, i39 < 64, i40 < 64, i41 < 64, i42 < 64, i43 < 64, i44 < 64, i45 < 64, i46 < 64, i47 < 64, i48 < 64, i49 < 64, i50 < 64, i51 < 64, i52 < 64, i53 < 64, i54 < 64, i55 < 64, i56 < 64, i57 < 64, i58 < 64, i59 < 64, i60 < 64, i61 < 64, i62 < 64, i63 < 64) => UnaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31, i32, i33, i34, i35, i36, i37, i38, i39, i40, i41, i42, i43, i44, i45, i46, i47, i48, i49, i50, i51, i52, i53, i54, i55, i56, i57, i58, i59, i60, i61, i62, i63] X64 () where
   unaryShuffle _ = MkUnitX64
   {-# INLINE unaryShuffle #-}
@@ -1245,6 +1250,11 @@ instance (Broadcast X64 a0, Broadcast X64 a1) => Broadcast X64 (a0, a1) where
 instance (SelectableF X64 a0, SelectableF X64 a1) => SelectableF X64 (a0, a1) where
   selectF !cond (MkTuple2X64 x0 x1) (MkTuple2X64 y0 y1) = MkTuple2X64 (selectF cond x0 y0) (selectF cond x1 y1)
   {-# INLINE selectF #-}
+instance (EquatableF X64 a0, EquatableF X64 a1) => EquatableF X64 (a0, a1) where
+  eqF (MkTuple2X64 x0 x1) (MkTuple2X64 y0 y1) = eqF x0 y0 B..&. eqF x1 y1
+  neF (MkTuple2X64 x0 x1) (MkTuple2X64 y0 y1) = neF x0 y0 B..|. neF x1 y1
+  {-# INLINE eqF #-}
+  {-# INLINE neF #-}
 instance (UnaryShuffleT indices X64 a0, UnaryShuffleT indices X64 a1) => UnaryShuffleT indices X64 (a0, a1) where
   unaryShuffle (MkTuple2X64 x0 x1) = MkTuple2X64 (unaryShuffle @indices x0) (unaryShuffle @indices x1)
   {-# INLINE unaryShuffle #-}
@@ -1269,6 +1279,11 @@ instance (Broadcast X64 a0, Broadcast X64 a1, Broadcast X64 a2) => Broadcast X64
 instance (SelectableF X64 a0, SelectableF X64 a1, SelectableF X64 a2) => SelectableF X64 (a0, a1, a2) where
   selectF !cond (MkTuple3X64 x0 x1 x2) (MkTuple3X64 y0 y1 y2) = MkTuple3X64 (selectF cond x0 y0) (selectF cond x1 y1) (selectF cond x2 y2)
   {-# INLINE selectF #-}
+instance (EquatableF X64 a0, EquatableF X64 a1, EquatableF X64 a2) => EquatableF X64 (a0, a1, a2) where
+  eqF (MkTuple3X64 x0 x1 x2) (MkTuple3X64 y0 y1 y2) = eqF x0 y0 B..&. eqF x1 y1 B..&. eqF x2 y2
+  neF (MkTuple3X64 x0 x1 x2) (MkTuple3X64 y0 y1 y2) = neF x0 y0 B..|. neF x1 y1 B..|. neF x2 y2
+  {-# INLINE eqF #-}
+  {-# INLINE neF #-}
 instance (UnaryShuffleT indices X64 a0, UnaryShuffleT indices X64 a1, UnaryShuffleT indices X64 a2) => UnaryShuffleT indices X64 (a0, a1, a2) where
   unaryShuffle (MkTuple3X64 x0 x1 x2) = MkTuple3X64 (unaryShuffle @indices x0) (unaryShuffle @indices x1) (unaryShuffle @indices x2)
   {-# INLINE unaryShuffle #-}
@@ -1293,6 +1308,11 @@ instance (Broadcast X64 a0, Broadcast X64 a1, Broadcast X64 a2, Broadcast X64 a3
 instance (SelectableF X64 a0, SelectableF X64 a1, SelectableF X64 a2, SelectableF X64 a3) => SelectableF X64 (a0, a1, a2, a3) where
   selectF !cond (MkTuple4X64 x0 x1 x2 x3) (MkTuple4X64 y0 y1 y2 y3) = MkTuple4X64 (selectF cond x0 y0) (selectF cond x1 y1) (selectF cond x2 y2) (selectF cond x3 y3)
   {-# INLINE selectF #-}
+instance (EquatableF X64 a0, EquatableF X64 a1, EquatableF X64 a2, EquatableF X64 a3) => EquatableF X64 (a0, a1, a2, a3) where
+  eqF (MkTuple4X64 x0 x1 x2 x3) (MkTuple4X64 y0 y1 y2 y3) = eqF x0 y0 B..&. eqF x1 y1 B..&. eqF x2 y2 B..&. eqF x3 y3
+  neF (MkTuple4X64 x0 x1 x2 x3) (MkTuple4X64 y0 y1 y2 y3) = neF x0 y0 B..|. neF x1 y1 B..|. neF x2 y2 B..|. neF x3 y3
+  {-# INLINE eqF #-}
+  {-# INLINE neF #-}
 instance (UnaryShuffleT indices X64 a0, UnaryShuffleT indices X64 a1, UnaryShuffleT indices X64 a2, UnaryShuffleT indices X64 a3) => UnaryShuffleT indices X64 (a0, a1, a2, a3) where
   unaryShuffle (MkTuple4X64 x0 x1 x2 x3) = MkTuple4X64 (unaryShuffle @indices x0) (unaryShuffle @indices x1) (unaryShuffle @indices x2) (unaryShuffle @indices x3)
   {-# INLINE unaryShuffle #-}
@@ -1317,6 +1337,11 @@ instance (Broadcast X64 a0, Broadcast X64 a1, Broadcast X64 a2, Broadcast X64 a3
 instance (SelectableF X64 a0, SelectableF X64 a1, SelectableF X64 a2, SelectableF X64 a3, SelectableF X64 a4) => SelectableF X64 (a0, a1, a2, a3, a4) where
   selectF !cond (MkTuple5X64 x0 x1 x2 x3 x4) (MkTuple5X64 y0 y1 y2 y3 y4) = MkTuple5X64 (selectF cond x0 y0) (selectF cond x1 y1) (selectF cond x2 y2) (selectF cond x3 y3) (selectF cond x4 y4)
   {-# INLINE selectF #-}
+instance (EquatableF X64 a0, EquatableF X64 a1, EquatableF X64 a2, EquatableF X64 a3, EquatableF X64 a4) => EquatableF X64 (a0, a1, a2, a3, a4) where
+  eqF (MkTuple5X64 x0 x1 x2 x3 x4) (MkTuple5X64 y0 y1 y2 y3 y4) = eqF x0 y0 B..&. eqF x1 y1 B..&. eqF x2 y2 B..&. eqF x3 y3 B..&. eqF x4 y4
+  neF (MkTuple5X64 x0 x1 x2 x3 x4) (MkTuple5X64 y0 y1 y2 y3 y4) = neF x0 y0 B..|. neF x1 y1 B..|. neF x2 y2 B..|. neF x3 y3 B..|. neF x4 y4
+  {-# INLINE eqF #-}
+  {-# INLINE neF #-}
 instance (UnaryShuffleT indices X64 a0, UnaryShuffleT indices X64 a1, UnaryShuffleT indices X64 a2, UnaryShuffleT indices X64 a3, UnaryShuffleT indices X64 a4) => UnaryShuffleT indices X64 (a0, a1, a2, a3, a4) where
   unaryShuffle (MkTuple5X64 x0 x1 x2 x3 x4) = MkTuple5X64 (unaryShuffle @indices x0) (unaryShuffle @indices x1) (unaryShuffle @indices x2) (unaryShuffle @indices x3) (unaryShuffle @indices x4)
   {-# INLINE unaryShuffle #-}
@@ -1341,6 +1366,11 @@ instance (Broadcast X64 a0, Broadcast X64 a1, Broadcast X64 a2, Broadcast X64 a3
 instance (SelectableF X64 a0, SelectableF X64 a1, SelectableF X64 a2, SelectableF X64 a3, SelectableF X64 a4, SelectableF X64 a5) => SelectableF X64 (a0, a1, a2, a3, a4, a5) where
   selectF !cond (MkTuple6X64 x0 x1 x2 x3 x4 x5) (MkTuple6X64 y0 y1 y2 y3 y4 y5) = MkTuple6X64 (selectF cond x0 y0) (selectF cond x1 y1) (selectF cond x2 y2) (selectF cond x3 y3) (selectF cond x4 y4) (selectF cond x5 y5)
   {-# INLINE selectF #-}
+instance (EquatableF X64 a0, EquatableF X64 a1, EquatableF X64 a2, EquatableF X64 a3, EquatableF X64 a4, EquatableF X64 a5) => EquatableF X64 (a0, a1, a2, a3, a4, a5) where
+  eqF (MkTuple6X64 x0 x1 x2 x3 x4 x5) (MkTuple6X64 y0 y1 y2 y3 y4 y5) = eqF x0 y0 B..&. eqF x1 y1 B..&. eqF x2 y2 B..&. eqF x3 y3 B..&. eqF x4 y4 B..&. eqF x5 y5
+  neF (MkTuple6X64 x0 x1 x2 x3 x4 x5) (MkTuple6X64 y0 y1 y2 y3 y4 y5) = neF x0 y0 B..|. neF x1 y1 B..|. neF x2 y2 B..|. neF x3 y3 B..|. neF x4 y4 B..|. neF x5 y5
+  {-# INLINE eqF #-}
+  {-# INLINE neF #-}
 instance (UnaryShuffleT indices X64 a0, UnaryShuffleT indices X64 a1, UnaryShuffleT indices X64 a2, UnaryShuffleT indices X64 a3, UnaryShuffleT indices X64 a4, UnaryShuffleT indices X64 a5) => UnaryShuffleT indices X64 (a0, a1, a2, a3, a4, a5) where
   unaryShuffle (MkTuple6X64 x0 x1 x2 x3 x4 x5) = MkTuple6X64 (unaryShuffle @indices x0) (unaryShuffle @indices x1) (unaryShuffle @indices x2) (unaryShuffle @indices x3) (unaryShuffle @indices x4) (unaryShuffle @indices x5)
   {-# INLINE unaryShuffle #-}

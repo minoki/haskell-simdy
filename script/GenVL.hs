@@ -125,7 +125,13 @@ genMod name imports comment = unlines $
     ["EquatableF " ++ x  ++ " a" | x <- properVecTypes]
    ) ++ "\n      ) => SIMDEq a"
   ] ++ ["instance SIMDEq " ++ a | a <- intishTypes ++ ["Float","Double","Bool"]] ++
-  [""
+  ["instance SIMDEq ()"
+  ,"instance (SIMDEq a0, SIMDEq a1) => SIMDEq (a0, a1)"
+  ,"instance (SIMDEq a0, SIMDEq a1, SIMDEq a2) => SIMDEq (a0, a1, a2)"
+  ,"instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3) => SIMDEq (a0, a1, a2, a3)"
+  ,"instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3, SIMDEq a4) => SIMDEq (a0, a1, a2, a3, a4)"
+  ,"instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3, SIMDEq a4, SIMDEq a5) => SIMDEq (a0, a1, a2, a3, a4, a5)"
+  ,""
   ,"-- | Constraint for element types that support lane-wise ordering comparison."
   ,"--"
   ,"-- @('SIMD' f, 'SIMDOrd' a)@ implies @'Ordered' (f a)@."
