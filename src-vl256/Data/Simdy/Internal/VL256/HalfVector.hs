@@ -5,8 +5,6 @@
 module Data.Simdy.Internal.VL256.HalfVector where
 import           Data.Bits
 import           Data.Complex
-import           Data.Default (Default (def))
-import           Data.Maybe (isJust, fromMaybe)
 import           Data.Monoid
 import           Data.Semigroup
 import           Data.Simdy.Internal.Class

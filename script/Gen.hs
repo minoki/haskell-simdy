@@ -1559,9 +1559,16 @@ genHalfFile moduleName imports counts repCounts !maxBits
     ,"module " ++ moduleName ++ " where"
     ,"import           Data.Bits"
     ,"import           Data.Complex"
-    ,"import           Data.Default (Default (def))"
-    ,"import           Data.Maybe (isJust, fromMaybe)"
-    ,"import           Data.Monoid"
+    ] ++
+    (if 2 `elem` counts
+     then
+      ["import           Data.Default (Default (def))"
+      ,"import           Data.Maybe (isJust, fromMaybe)"
+      ]
+     else
+      []
+    ) ++
+    ["import           Data.Monoid"
     ,"import           Data.Semigroup"
     ,"import           Data.Simdy.Internal.Class"
     ,"import           GHC.Exts hiding (Any)"
