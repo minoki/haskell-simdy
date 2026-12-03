@@ -164,12 +164,12 @@ Other modules include:
 
 ## Supported compilers and architectures
 
-This library requires a modern GHC (9.8.3 at minimum). Some later point releases are also excluded because of compiler bugs; see the comment at the top of `simdy.cabal` for the list and the corresponding GHC issues. SIMD functionality is only available on certain architectures. However, you can always use a non-SIMD implementation of the data types by enabling the `no-simd` package flag.
+This library requires a modern GHC (9.10.2 at minimum). Some later point releases are also excluded because of compiler bugs; see the comment at the top of `simdy.cabal` for the list and the corresponding GHC issues. SIMD functionality is only available on certain architectures. However, you can always use a non-SIMD implementation of the data types by enabling the `no-simd` package flag.
 
 Supported architectures are:
 
 * x86_64 with
-    * LLVM backend with GHC 9.8.3 or newer
+    * LLVM backend with GHC 9.10.2 or newer
     * NCG backend with GHC 9.12 or newer (128-bit vectors only)
 * AArch64 with
     * LLVM backend with GHC 9.12 or newer (128-bit vectors only)

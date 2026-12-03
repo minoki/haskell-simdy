@@ -16,13 +16,6 @@ extra-source-files: cbits/mask.h
 
 -- The versions of GHC and core libraries:
 --
--- * GHC 9.8.* / base-4.19.* / ghc-prim 0.11.*
---     * GHC 9.8.1 and 9.8.2 are not supported because the FMA primitive is broken and I don't think it is worth working around it.
---     * GHC 9.8.1 is affected by: https://gitlab.haskell.org/ghc/ghc/-/issues/24160
---     * GHC 9.8.2 is affected by: https://gitlab.haskell.org/ghc/ghc/-/issues/24496
---     * __GLASGOW_HASKELL_LLVM__ issue: https://gitlab.haskell.org/ghc/ghc/-/issues/25606
---     * FFI issue on AArch64: https://gitlab.haskell.org/ghc/ghc/-/issues/26907
---     * Stack alignment issue on x86: https://gitlab.haskell.org/ghc/ghc/-/issues/26595, https://gitlab.haskell.org/ghc/ghc/-/issues/26822
 -- * GHC 9.10.* / base-4.20.* / ghc-prim 0.12.*
 --     * __GLASGOW_HASKELL_LLVM__ issue: https://gitlab.haskell.org/ghc/ghc/-/issues/25606, fixed in 9.10.2
 --     * FFI issue on AArch64: https://gitlab.haskell.org/ghc/ghc/-/issues/26907
@@ -70,10 +63,6 @@ common warnings
         ghc-options: -Wno-pattern-namespace-specifier
 
 common ghc-support
-    if impl(ghc == 9.8.1) || impl(ghc == 9.8.2)
-        -- GHC 9.8.1 has the FMA primitive broken: https://gitlab.haskell.org/ghc/ghc/-/issues/24160
-        -- GHC 9.8.2 has the FMA primitive broken: https://gitlab.haskell.org/ghc/ghc/-/issues/24496
-        buildable: False
     if impl(ghc == 9.10.1)
         -- Broken because of __GLASGOW_HASKELL_LLVM__ issue
         buildable: False
@@ -122,7 +111,7 @@ library common
                       cbits/double_minmax.c
                       cbits/double_minmaxnm.c
 
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       primitive ^>=0.9.0.0,
                       data-default ^>=0.8.0.0
     hs-source-dirs:   src-common
@@ -140,7 +129,7 @@ library no-simd
                       Data.Simdy.Internal.NoSIMD.X32
                       Data.Simdy.Internal.NoSIMD.X64
                       Data.Simdy.Internal.NoSIMD.HalfVector
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       primitive ^>=0.9.0.0,
                       data-default ^>=0.8.0.0,
                       simdy:common
@@ -181,7 +170,7 @@ library vl128
                       Data.Simdy.Internal.VL128.X32
                       Data.Simdy.Internal.VL128.X64
                       Data.Simdy.Internal.VL128.HalfVector
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       primitive ^>=0.9.0.0,
                       data-default ^>=0.8.0.0,
                       simdy:common,
@@ -195,13 +184,9 @@ library vl128
         -- We need the LLVM backend unless (ghc >= 9.12 && x86_64) || (ghc >= 10.0 && aarch64)
         ghc-options: -fllvm
 
-        if impl(ghc < 9.10) || impl(ghc == 9.10.1)
-            -- Detection of LLVM is broken on GHC 9.8, so __GLASGOW_HASKELL_LLVM__ is not defined
-            cpp-options: -DUSE_LLVM
-
     if arch(x86_64) && !flag(llvm) && impl(ghc < 9.12)
         -- x86_64:
-        -- * GHC >= 9.8 with LLVM
+        -- * GHC >= 9.10 with LLVM
         -- * GHC >= 9.12 with NCG
         buildable: False
 
@@ -242,7 +227,7 @@ library vl256
                       Data.Simdy.Internal.VL256.X32
                       Data.Simdy.Internal.VL256.X64
                       Data.Simdy.Internal.VL256.HalfVector
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       primitive ^>=0.9.0.0,
                       data-default ^>=0.8.0.0,
                       simdy:common,
@@ -287,7 +272,7 @@ library vl512
                       Data.Simdy.Internal.VL512.X32
                       Data.Simdy.Internal.VL512.X64
                       Data.Simdy.Internal.VL512.HalfVector
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       primitive ^>=0.9.0.0,
                       data-default ^>=0.8.0.0,
                       simdy:common,
@@ -302,7 +287,7 @@ library vl512
     -- We need the LLVM backend, so just enable it
     ghc-options: -fllvm
 
-    if flag(avx512) && os(windows) && (impl(ghc == 9.8.3) || impl(ghc == 9.8.4) || impl(ghc == 9.10.2) || impl(ghc == 9.10.3) || impl(ghc == 9.12.4))
+    if flag(avx512) && os(windows) && (impl(ghc == 9.10.2) || impl(ghc == 9.10.3) || impl(ghc == 9.12.4))
         -- The stack alignment issue is critical on Windows
         buildable: False
 
@@ -316,9 +301,9 @@ library plugin
                     , arch-options
     visibility:       public
     exposed-modules:  Data.Simdy.Shuffle.Plugin
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       simdy:common,
-                      ghc >=9.8 && <10.1,
+                      ghc >=9.10 && <10.1,
                       ghc-tcplugin-api >=0.19 && <0.21
     if impl(ghc >= 9.12)
         build-depends: ghc-experimental
@@ -373,7 +358,7 @@ library
         mixins: simdy:vl128 (Data.Simdy.Internal.VL128, Data.Simdy.Internal.VL128 as Data.Simdy.Internal.Default)
 
     -- other-extensions:
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       primitive ^>=0.9.0.0,
                       data-default ^>=0.8.0.0,
                       vector ^>=0.13.1.0,
@@ -391,7 +376,7 @@ test-suite simdy-test
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test
     main-is:          Main.hs
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       simdy,
                       tasty ^>=1.5.3,
                       tasty-quickcheck ^>=0.11.1,
@@ -407,7 +392,7 @@ test-suite shuffle-test
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test-shuffle
     main-is:          ShuffleTest.hs
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       simdy,
                       simdy:plugin,
                       tasty ^>=1.5.3,
@@ -447,7 +432,7 @@ library matmul
                     , arch-options
     exposed-modules:  MatMul
     hs-source-dirs:   example/matmul
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       simdy,
                       simdy:plugin,
                       vector ^>=0.13.1.0,
@@ -466,7 +451,7 @@ test-suite simdy-test-matmul
     type:             exitcode-stdio-1.0
     hs-source-dirs:   example/matmul-test
     main-is:          Main.hs
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       simdy,
                       simdy:matmul,
                       vector ^>=0.13.1.0,
@@ -483,7 +468,7 @@ benchmark simdy-benchmark
     type:             exitcode-stdio-1.0
     main-is:          Main.hs
     hs-source-dirs:   benchmark
-    build-depends:    base >=4.19.0.0 && <4.24,
+    build-depends:    base >=4.20.0.0 && <4.24,
                       simdy,
                       simdy:matmul,
                       vector ^>=0.13.1.0,

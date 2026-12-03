@@ -25,14 +25,11 @@ genMod :: String -> [String] -> String -> String
 genMod name imports comment = unlines $
   ["-- This file was created by script/GenVL.hs. Do not edit by hand!"
   ,comment
-  ,"{-# LANGUAGE CPP #-}"
   ,"{-# LANGUAGE DataKinds #-}"
   ,"{-# LANGUAGE MonoLocalBinds #-}"
   ,"{-# LANGUAGE QuantifiedConstraints #-}"
-  ,"{-# LANGUAGE UndecidableInstances #-}"
-  ,"#if MIN_VERSION_GLASGOW_HASKELL(9, 10, 0, 0)"
   ,"{-# LANGUAGE RequiredTypeArguments #-}"
-  ,"#endif"
+  ,"{-# LANGUAGE UndecidableInstances #-}"
   ,"module " ++ name
   ,"  ( module M"
   ,"  , SIMD (horizontalFold)"
@@ -87,10 +84,6 @@ genMod name imports comment = unlines $
   ["import           Data.Word"
   ,"import           Foreign.Storable"
   ,"import           Prelude hiding (not, (==), (/=), (<), (<=), (>), (>=))"
-  ,"#if !MIN_VERSION_GLASGOW_HASKELL(9, 10, 0, 0)"
-  ,"import qualified GHC.TypeError as TE"
-  ,"import           Numeric.Natural (Natural)"
-  ,"#endif"
   ,""
   ,"-- | Constraint on element types that can be stored in SIMD vectors"
   ,"-- (e.g. 'Int32', 'Float', 'Double')."
@@ -401,8 +394,6 @@ genMod name imports comment = unlines $
    ("BinaryShuffleFor x indices" : ["BinaryShuffleT indices x " ++ a | a <- intishTypes ++ ["Float","Double","Bool","()"]])
     ++ "\n    )"
   ,""
-  ,"#if MIN_VERSION_GLASGOW_HASKELL(9, 10, 0, 0)"
-  ,""
   ] ++ concat (List.intersperse [""] $
     [["unaryShuffle" ++ x ++ " :: " ++ x ++ " a -> forall t -> UnaryShuffleT (Tuple" ++ show n ++ "ToList t) " ++ x ++ " a => " ++ x ++ " a"
     ,"unaryShuffle" ++ x ++ " v t = unaryShuffle @(Tuple" ++ show n ++ "ToList t) v"
@@ -412,17 +403,7 @@ genMod name imports comment = unlines $
     ,"binaryShuffle" ++ x ++ " u v t = binaryShuffle @(Tuple" ++ show n ++ "ToList t) u v"
     ,"{-# INLINE binaryShuffle" ++ x ++ " #-}"
     ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]]) ++
-  ["","#else",""] ++
-  concat (List.intersperse [""] $
-    [["unaryShuffle" ++ x ++ " :: TE.Unsatisfiable (TE.Text \"unaryShuffle" ++ x ++ " is only available on GHC 9.10 or later\") => " ++ x ++ " a -> (" ++ commaSep (replicate n "Natural") ++ ") -> " ++ x ++ " a"
-    ,"unaryShuffle" ++ x ++ " _ _ = TE.unsatisfiable"
-    ,"{-# NOINLINE unaryShuffle" ++ x ++ " #-}"
-    ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]] ++
-    [["binaryShuffle" ++ x ++ " :: TE.Unsatisfiable (TE.Text \"binaryShuffle" ++ x ++ " is only available on GHC 9.10 or later\") => " ++ x ++ " a -> " ++ x ++ " a -> (" ++ commaSep (replicate n "Natural") ++ ") -> " ++ x ++ " a"
-    ,"binaryShuffle" ++ x ++ " _ _ _ = TE.unsatisfiable"
-    ,"{-# NOINLINE binaryShuffle" ++ x ++ " #-}"
-    ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]]) ++
-  ["","#endif",""] ++
+  [""] ++
   concat (List.intersperse [""] $
     [["unaryShuffleWith" ++ x ++ " :: forall " ++ spaceSep ["i" ++ show i | i <- [0..n-1]] ++ " a. UnaryShuffleT '[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "] " ++ x ++ " a => ((" ++ commaSep ["Proxy " ++ show i | i <- [0..n-1]] ++ ") -> (" ++ commaSep ["Proxy i" ++ show i | i <- [0..n-1]] ++ ")) -> " ++ x ++ " a -> " ++ x ++ " a"
     ,"unaryShuffleWith" ++ x ++ " _ = unaryShuffle @'[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "]"

@@ -4,10 +4,9 @@
 -- Shuffles rearrange vector lanes according to compile-time index lists.
 -- Two families of operations are provided:
 --
--- * @unaryShuffleX/N/@ \/ @binaryShuffleX/N/@ (GHC 9.10+): Use @RequiredTypeArguments@
+-- * @unaryShuffleX/N/@ \/ @binaryShuffleX/N/@: Use @RequiredTypeArguments@
 --   to pass indices as type-level tuples.
--- * @unaryShuffleWithX/N/@ \/ @binaryShuffleWithX/N/@: Use proxy-based API that works
---   on all supported GHC versions.
+-- * @unaryShuffleWithX/N/@ \/ @binaryShuffleWithX/N/@: Use proxy-based API.
 --
 -- A compiler plugin ("Data.Simdy.Shuffle.Plugin") is required to solve
 -- the underlying 'ShuffleMany' constraints.
@@ -36,7 +35,6 @@ module Data.Simdy.Shuffle
   ,
     -- * Unary shuffle (proxy-based)
     -- | Rearrange lanes of a single vector using a proxy to specify indices.
-    -- Works on all supported GHC versions.
     --
     -- The index function receives a tuple of proxies representing lane positions
     -- and returns a tuple selecting which lane to place at each output position.
