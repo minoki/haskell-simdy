@@ -59,9 +59,9 @@ instance (SIMDUnbox a, SIMDUnbox b, SIMDUnbox c, SIMDUnbox d, SIMDUnbox e) => SI
 instance (SIMDUnbox a, SIMDUnbox b, SIMDUnbox c, SIMDUnbox d, SIMDUnbox e, SIMDUnbox f) => SIMDUnbox (a, b, c, d, e, f)
 
 -- | Pair each element with its index using SIMD vector type @x@.
-indexedX :: forall x i a. (SIMD x, MultiUnbox x a, MultiUnbox x i, EnumFromZero x i, LiftConstructor x) => VU.Vector a -> VU.Vector (i, a)
-indexedX = G.indexed @x
-{-# INLINE indexedX #-}
+indexed :: forall x i a. (SIMD x, MultiUnbox x a, MultiUnbox x i, EnumFromZero x i, LiftConstructor x) => VU.Vector a -> VU.Vector (i, a)
+indexed = G.indexed @x
+{-# INLINE indexed #-}
 
 -- | Map over an unboxed vector using SIMD vector type @x@.
 -- The first argument operates at SIMD width, the second is the scalar fallback.
