@@ -1,0 +1,98 @@
+cabal-version:      3.4
+name:               simdy-examples
+version:            0.1.0.0
+-- synopsis:
+-- description:
+license:            BSD-3-Clause
+-- license-file:       LICENSE
+author:             ARATA Mizuki
+maintainer:         minorinoki@gmail.com
+-- copyright:
+category:           Data
+build-type:         Simple
+-- extra-doc-files:
+-- extra-source-files:
+
+flag no-simd
+    description: Don't use native vector types
+    manual: True
+    default: False
+
+flag haswell
+    description: Enable AVX2+FMA+F16C (Intel: Haswell or later, AMD: Zen or later).
+    manual: True
+    default: False
+
+flag avx512
+    description: Enable AVX-512 (F+VL+BW+DQ).
+    manual: True
+    default: False
+
+flag llvm
+    description: Use the LLVM backend
+    manual: True
+    default: True
+
+common warnings
+    ghc-options: -Wall -Wcompat
+
+common arch-options
+    if flag(haswell) || flag(avx512)
+        -- Traditionally, -mavx didn't imply -msse4.2: https://gitlab.haskell.org/ghc/ghc/-/issues/24989
+        -- GHC 10.0 introduces the new behavior.
+        ghc-options: -msse4.2 -mavx -mavx2 -mfma
+    if flag(avx512)
+        ghc-options: -mavx512f
+        if impl(ghc >= 10.0)
+            -- New feature in GHC 10.0: https://gitlab.haskell.org/ghc/ghc/-/issues/26406
+            ghc-options: -mavx512vl -mavx512bw -mavx512dq
+
+library matmul
+    import:           warnings
+                    , arch-options
+    exposed-modules:  MatMul
+    hs-source-dirs:   matmul
+    build-depends:    base >=4.20.0.0 && <4.24,
+                      simdy,
+                      simdy:plugin,
+                      vector ^>=0.13.1.0,
+                      deepseq
+    default-language: GHC2021
+
+    if flag(llvm)
+        ghc-options: -fllvm
+
+test-suite matmul-test
+    import:           warnings
+                    , arch-options
+    default-language: GHC2021
+    -- other-modules:
+    -- other-extensions:
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   matmul-test
+    main-is:          Main.hs
+    build-depends:    base >=4.20.0.0 && <4.24,
+                      simdy,
+                      simdy-examples:matmul,
+                      vector ^>=0.13.1.0,
+                      tasty ^>=1.5.3,
+                      tasty-quickcheck ^>=0.11.1
+
+    if flag(llvm)
+        ghc-options: -fllvm
+
+benchmark matmul-benchmark
+    import:           warnings
+                    , arch-options
+    default-language: GHC2021
+    type:             exitcode-stdio-1.0
+    main-is:          Main.hs
+    hs-source-dirs:   matmul-benchmark
+    build-depends:    base >=4.20.0.0 && <4.24,
+                      simdy,
+                      simdy-examples:matmul,
+                      vector ^>=0.13.1.0,
+                      tasty-bench ^>=0.4.1
+
+    if flag(llvm)
+        ghc-options: -fllvm

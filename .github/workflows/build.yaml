@@ -83,21 +83,21 @@ jobs:
 
       # Cmm lint fails with an older GHC
       - name: Configure without Cmm lint
-        run: cabal configure --ghc-options="-pgmlo $OPT -pgmlc $LLC -dcore-lint -dstg-lint -dasm-lint -fllvm-fill-undef-with-garbage -fcatch-nonexhaustive-cases -debug -fcheck-prim-bounds -fno-ignore-asserts" --enable-test --enable-benchmarks
+        run: cabal configure all --ghc-options="-pgmlo $OPT -pgmlc $LLC -dcore-lint -dstg-lint -dasm-lint -fllvm-fill-undef-with-garbage -fcatch-nonexhaustive-cases -debug -fcheck-prim-bounds -fno-ignore-asserts" --enable-test --enable-benchmarks
         if: ${{ matrix.ghc == '9.10' }}
 
       - name: Configure with Cmm lint (non-Windows)
-        run: cabal configure --ghc-options="-pgmlo $OPT -pgmlc $LLC -dlint -fcheck-prim-bounds -fno-ignore-asserts" --enable-test --enable-benchmarks
+        run: cabal configure all --ghc-options="-pgmlo $OPT -pgmlc $LLC -dlint -fcheck-prim-bounds -fno-ignore-asserts" --enable-test --enable-benchmarks
         if: ${{ (matrix.ghc == '9.12' || matrix.ghc == '9.14') && matrix.os != 'windows-latest' }}
 
       - name: Configure with Cmm lint (Windows)
-        run: cabal configure --ghc-options="-dlint -fcheck-prim-bounds -fno-ignore-asserts" --enable-test --enable-benchmarks
+        run: cabal configure all --ghc-options="-dlint -fcheck-prim-bounds -fno-ignore-asserts" --enable-test --enable-benchmarks
         if: ${{ (matrix.ghc == '9.12' || matrix.ghc == '9.14') && matrix.os == 'windows-latest' }}
 
       - name: Build
-        run: cabal build ${{ matrix.flags }}
+        run: cabal build all ${{ matrix.flags }}
 
       - name: Test
-        run: cabal test ${{ matrix.flags }}
+        run: cabal test all ${{ matrix.flags }}
         if: ${{ matrix.flags != '--flags avx512' }}
         # AVX-512 may not be available on the runner

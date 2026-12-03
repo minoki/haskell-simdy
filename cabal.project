@@ -1,0 +1,3 @@
+packages:
+  ./simdy.cabal
+  example/simdy-examples.cabal
