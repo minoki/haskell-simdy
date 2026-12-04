@@ -442,6 +442,18 @@ genMod name imports comment = unlines $
              ,("getMin","getMin'")
              ,("Max","mkMax")
              ,("getMax","getMax'")
+             ,("IEEEMin","mkIEEEMin")
+             ,("getIEEEMin","getIEEEMin'")
+             ,("IEEEMax","mkIEEEMax")
+             ,("getIEEEMax","getIEEEMax'")
+             ,("MinimumNumber","mkMinimumNumber")
+             ,("getMinimumNumber","getMinimumNumber'")
+             ,("MaximumNumber","mkMaximumNumber")
+             ,("getMaximumNumber","getMaximumNumber'")
+             ,("All","mkAll")
+             ,("getAll","getAll'")
+             ,("Any","mkAny")
+             ,("getAny","getAny'")
              ]
     x <- properVecTypes
     ["\"liftSIMD/" ++ n ++ "/" ++ x ++ "\"","  liftSIMD coerce = " ++ f ++ " @" ++ x]

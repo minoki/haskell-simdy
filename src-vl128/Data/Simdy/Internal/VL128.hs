@@ -890,6 +890,150 @@ binaryShuffleWithX64 _ = binaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9
   liftSIMD coerce = getMax' @X32
 "liftSIMD/getMax/X64"
   liftSIMD coerce = getMax' @X64
+"liftSIMD/IEEEMin/X2"
+  liftSIMD coerce = mkIEEEMin @X2
+"liftSIMD/IEEEMin/X4"
+  liftSIMD coerce = mkIEEEMin @X4
+"liftSIMD/IEEEMin/X8"
+  liftSIMD coerce = mkIEEEMin @X8
+"liftSIMD/IEEEMin/X16"
+  liftSIMD coerce = mkIEEEMin @X16
+"liftSIMD/IEEEMin/X32"
+  liftSIMD coerce = mkIEEEMin @X32
+"liftSIMD/IEEEMin/X64"
+  liftSIMD coerce = mkIEEEMin @X64
+"liftSIMD/getIEEEMin/X2"
+  liftSIMD coerce = getIEEEMin' @X2
+"liftSIMD/getIEEEMin/X4"
+  liftSIMD coerce = getIEEEMin' @X4
+"liftSIMD/getIEEEMin/X8"
+  liftSIMD coerce = getIEEEMin' @X8
+"liftSIMD/getIEEEMin/X16"
+  liftSIMD coerce = getIEEEMin' @X16
+"liftSIMD/getIEEEMin/X32"
+  liftSIMD coerce = getIEEEMin' @X32
+"liftSIMD/getIEEEMin/X64"
+  liftSIMD coerce = getIEEEMin' @X64
+"liftSIMD/IEEEMax/X2"
+  liftSIMD coerce = mkIEEEMax @X2
+"liftSIMD/IEEEMax/X4"
+  liftSIMD coerce = mkIEEEMax @X4
+"liftSIMD/IEEEMax/X8"
+  liftSIMD coerce = mkIEEEMax @X8
+"liftSIMD/IEEEMax/X16"
+  liftSIMD coerce = mkIEEEMax @X16
+"liftSIMD/IEEEMax/X32"
+  liftSIMD coerce = mkIEEEMax @X32
+"liftSIMD/IEEEMax/X64"
+  liftSIMD coerce = mkIEEEMax @X64
+"liftSIMD/getIEEEMax/X2"
+  liftSIMD coerce = getIEEEMax' @X2
+"liftSIMD/getIEEEMax/X4"
+  liftSIMD coerce = getIEEEMax' @X4
+"liftSIMD/getIEEEMax/X8"
+  liftSIMD coerce = getIEEEMax' @X8
+"liftSIMD/getIEEEMax/X16"
+  liftSIMD coerce = getIEEEMax' @X16
+"liftSIMD/getIEEEMax/X32"
+  liftSIMD coerce = getIEEEMax' @X32
+"liftSIMD/getIEEEMax/X64"
+  liftSIMD coerce = getIEEEMax' @X64
+"liftSIMD/MinimumNumber/X2"
+  liftSIMD coerce = mkMinimumNumber @X2
+"liftSIMD/MinimumNumber/X4"
+  liftSIMD coerce = mkMinimumNumber @X4
+"liftSIMD/MinimumNumber/X8"
+  liftSIMD coerce = mkMinimumNumber @X8
+"liftSIMD/MinimumNumber/X16"
+  liftSIMD coerce = mkMinimumNumber @X16
+"liftSIMD/MinimumNumber/X32"
+  liftSIMD coerce = mkMinimumNumber @X32
+"liftSIMD/MinimumNumber/X64"
+  liftSIMD coerce = mkMinimumNumber @X64
+"liftSIMD/getMinimumNumber/X2"
+  liftSIMD coerce = getMinimumNumber' @X2
+"liftSIMD/getMinimumNumber/X4"
+  liftSIMD coerce = getMinimumNumber' @X4
+"liftSIMD/getMinimumNumber/X8"
+  liftSIMD coerce = getMinimumNumber' @X8
+"liftSIMD/getMinimumNumber/X16"
+  liftSIMD coerce = getMinimumNumber' @X16
+"liftSIMD/getMinimumNumber/X32"
+  liftSIMD coerce = getMinimumNumber' @X32
+"liftSIMD/getMinimumNumber/X64"
+  liftSIMD coerce = getMinimumNumber' @X64
+"liftSIMD/MaximumNumber/X2"
+  liftSIMD coerce = mkMaximumNumber @X2
+"liftSIMD/MaximumNumber/X4"
+  liftSIMD coerce = mkMaximumNumber @X4
+"liftSIMD/MaximumNumber/X8"
+  liftSIMD coerce = mkMaximumNumber @X8
+"liftSIMD/MaximumNumber/X16"
+  liftSIMD coerce = mkMaximumNumber @X16
+"liftSIMD/MaximumNumber/X32"
+  liftSIMD coerce = mkMaximumNumber @X32
+"liftSIMD/MaximumNumber/X64"
+  liftSIMD coerce = mkMaximumNumber @X64
+"liftSIMD/getMaximumNumber/X2"
+  liftSIMD coerce = getMaximumNumber' @X2
+"liftSIMD/getMaximumNumber/X4"
+  liftSIMD coerce = getMaximumNumber' @X4
+"liftSIMD/getMaximumNumber/X8"
+  liftSIMD coerce = getMaximumNumber' @X8
+"liftSIMD/getMaximumNumber/X16"
+  liftSIMD coerce = getMaximumNumber' @X16
+"liftSIMD/getMaximumNumber/X32"
+  liftSIMD coerce = getMaximumNumber' @X32
+"liftSIMD/getMaximumNumber/X64"
+  liftSIMD coerce = getMaximumNumber' @X64
+"liftSIMD/All/X2"
+  liftSIMD coerce = mkAll @X2
+"liftSIMD/All/X4"
+  liftSIMD coerce = mkAll @X4
+"liftSIMD/All/X8"
+  liftSIMD coerce = mkAll @X8
+"liftSIMD/All/X16"
+  liftSIMD coerce = mkAll @X16
+"liftSIMD/All/X32"
+  liftSIMD coerce = mkAll @X32
+"liftSIMD/All/X64"
+  liftSIMD coerce = mkAll @X64
+"liftSIMD/getAll/X2"
+  liftSIMD coerce = getAll' @X2
+"liftSIMD/getAll/X4"
+  liftSIMD coerce = getAll' @X4
+"liftSIMD/getAll/X8"
+  liftSIMD coerce = getAll' @X8
+"liftSIMD/getAll/X16"
+  liftSIMD coerce = getAll' @X16
+"liftSIMD/getAll/X32"
+  liftSIMD coerce = getAll' @X32
+"liftSIMD/getAll/X64"
+  liftSIMD coerce = getAll' @X64
+"liftSIMD/Any/X2"
+  liftSIMD coerce = mkAny @X2
+"liftSIMD/Any/X4"
+  liftSIMD coerce = mkAny @X4
+"liftSIMD/Any/X8"
+  liftSIMD coerce = mkAny @X8
+"liftSIMD/Any/X16"
+  liftSIMD coerce = mkAny @X16
+"liftSIMD/Any/X32"
+  liftSIMD coerce = mkAny @X32
+"liftSIMD/Any/X64"
+  liftSIMD coerce = mkAny @X64
+"liftSIMD/getAny/X2"
+  liftSIMD coerce = getAny' @X2
+"liftSIMD/getAny/X4"
+  liftSIMD coerce = getAny' @X4
+"liftSIMD/getAny/X8"
+  liftSIMD coerce = getAny' @X8
+"liftSIMD/getAny/X16"
+  liftSIMD coerce = getAny' @X16
+"liftSIMD/getAny/X32"
+  liftSIMD coerce = getAny' @X32
+"liftSIMD/getAny/X64"
+  liftSIMD coerce = getAny' @X64
 "liftSIMD2/Complex/X2"
   liftSIMD2 (:+) = mkComplex @X2
 "liftSIMD2/Complex/X4"
