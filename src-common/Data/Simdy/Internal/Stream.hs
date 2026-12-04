@@ -1,10 +1,11 @@
+{-# LANGUAGE CPP #-}
 module Data.Simdy.Internal.Stream where
 import           Data.Functor.Identity (Identity (runIdentity))
 import           Data.Simdy.Internal.Class hiding ((<), (<=), (>), (>=), min)
 import           Prelude hiding (zip, zip3)
 
--- INLINE_FUSED: INLINE [1]
--- INLINE_INNER: INLINE [0]
+#define INLINE_FUSED INLINE [1]
+#define INLINE_INNER INLINE [1]
 
 -- | A SIMD-aware stream with existential state.
 --
@@ -20,7 +21,7 @@ data Stream m x a = forall s. MkStream
   }
 
 -- | Consume all elements of a stream, discarding the results.
-{-# INLINE [1] consume #-}
+{-# INLINE_FUSED consume #-}
 consume :: forall x m a. (Monad m, KnownSIMDLength x) => Stream m x a -> m ()
 consume (MkStream multiStep step s0 n) = loop n s0
   where
@@ -32,15 +33,13 @@ consume (MkStream multiStep step s0 n) = loop n s0
               | otherwise = pure ()
 
 -- | Create a stream of @n@ copies of a value.
-{-# INLINE [1] replicate #-}
+{-# INLINE_FUSED replicate #-}
 replicate :: forall x m a. (Monad m, KnownSIMDLength x, Broadcast x a) => Int -> a -> Stream m x a
 replicate !n !x = MkStream multiStep step (broadcast @x x) n
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep !v = pure (v, v)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step v = pure (v, x)
 
 -- | Apply a function to every element. Takes both a SIMD-width function and a scalar function.
@@ -49,17 +48,15 @@ mapD :: forall x m a b. Monad m => (x a -> x b) -> (a -> b) -> Stream m x a -> S
 mapD vf f = mapMD (pure . vf) (pure . f)
 
 -- | Monadic map over all elements.
-{-# INLINE [1] mapMD #-}
+{-# INLINE_FUSED mapMD #-}
 mapMD :: forall x m a b. Monad m => (x a -> m (x b)) -> (a -> m b) -> Stream m x a -> Stream m x b
 mapMD vf f (MkStream vg g s0 n) = MkStream multiStep step s0 n
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep s = do (s', v) <- vg s
                      v' <- vf v
                      pure (s', v')
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step s = do (s', x) <- g s
                 x' <- f x
                 pure (s', x')
@@ -70,19 +67,17 @@ mapMD_ :: forall x m a b. (Monad m, KnownSIMDLength x) => (x a -> m (x b)) -> (a
 mapMD_ vf f = consume . mapMD vf f
 
 -- | Monadic element-wise combination of two streams.
-{-# INLINE [1] zipWithMD #-}
+{-# INLINE_FUSED zipWithMD #-}
 zipWithMD :: forall x m a b c. Monad m => (x a -> x b -> m (x c)) -> (a -> b -> m c) -> Stream m x a -> Stream m x b -> Stream m x c
 zipWithMD vf f (MkStream vg g init0 n0) (MkStream vh h init1 n1)
   = MkStream multiStep step (init0, init1) (min n0 n1)
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep (s0, s1) = do (s0', a) <- vg s0
                             (s1', b) <- vh s1
                             c <- vf a b
                             pure ((s0', s1'), c)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step (s0, s1) = do (s0', a) <- g s0
                        (s1', b) <- h s1
                        c <- f a b
@@ -94,21 +89,18 @@ zipWithMD_ :: forall x m a b c. (Monad m, KnownSIMDLength x) => (x a -> x b -> m
 zipWithMD_ vf f a b = consume (zipWithMD vf f a b)
 
 -- | Monadic element-wise combination of three streams.
--- INLINE_FUSED
-{-# INLINE [1] zipWith3MD #-}
+{-# INLINE_FUSED zipWith3MD #-}
 zipWith3MD :: forall x m a b c d. Monad m => (x a -> x b -> x c -> m (x d)) -> (a -> b -> c -> m d) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d
 zipWith3MD vf f (MkStream vg0 g0 init0 n0) (MkStream vg1 g1 init1 n1) (MkStream vg2 g2 init2 n2)
   = MkStream multiStep step (init0, init1, init2) (min n0 (min n1 n2))
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep (s0, s1, s2) = do (s0', a0) <- vg0 s0
                                 (s1', a1) <- vg1 s1
                                 (s2', a2) <- vg2 s2
                                 b <- vf a0 a1 a2
                                 pure ((s0', s1', s2'), b)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step (s0, s1, s2) = do (s0', a0) <- g0 s0
                            (s1', a1) <- g1 s1
                            (s2', a2) <- g2 s2
@@ -194,7 +186,7 @@ zip6 = zipWith6D mkTuple6 (,,,,,)
 
 -- | Return 'True' if all elements of the stream are 'True'.
 -- Consumes the stream only up to the first 'False'.
-{-# INLINE [1] and #-}
+{-# INLINE_FUSED and #-}
 and :: forall x m. (Monad m, KnownSIMDLength x, BooleanReduction x) => Stream m x Bool -> m Bool
 and (MkStream multiStep step s0 n) = loop n s0
   where
@@ -211,7 +203,7 @@ and (MkStream multiStep step s0 n) = loop n s0
 
 -- | Return 'True' if any element of the stream is 'True'.
 -- Consumes the stream only up to the first 'True'.
-{-# INLINE [1] or #-}
+{-# INLINE_FUSED or #-}
 or :: forall x m. (Monad m, KnownSIMDLength x, BooleanReduction x) => Stream m x Bool -> m Bool
 or (MkStream multiStep step s0 n) = loop n s0
   where
@@ -227,18 +219,16 @@ or (MkStream multiStep step s0 n) = loop n s0
               | otherwise = pure False
 
 -- | Pair each element with its index.
-{-# INLINE [1] indexed #-}
+{-# INLINE_FUSED indexed #-}
 indexed :: forall x m i a. (Monad m, EnumFromZero x i, LiftConstructor x) => Stream m x a -> Stream m x (i, a)
 indexed (MkStream vf f s0 n) = MkStream multiStep step (s0, 0, enumFromZero @x @i) n
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep (s, !i, !k) = do (s', v) <- vf s
                                let !i' = i + fromIntegral (simdLength @x)
                                    !k' = k `plusF` fromIntegerF (toInteger (simdLength @x))
                                pure ((s', i', k'), mkTuple2 k v)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step (s, !i, k) = do (s', x) <- f s
                          let !i' = i + 1
                          pure ((s', i', k), (i, x))
@@ -246,36 +236,32 @@ indexed (MkStream vf f s0 n) = MkStream multiStep step (s0, 0, enumFromZero @x @
 -- indexedR :: (Monad m, Num i) => i -> Stream m x a -> Stream m x (i, a)
 
 -- | Generate a stream of @n@ consecutive values starting from @i0@: @[i0, i0+1, ..., i0+n-1]@.
-{-# INLINE [1] enumFromN #-}
+{-# INLINE_FUSED enumFromN #-}
 enumFromN :: forall x m a. (Monad m, EnumFromZero x a) => a -> Int -> Stream m x a
 enumFromN i0 !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` broadcast i0) n
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep (!i, !k) = do let !i' = i + fromIntegral (simdLength @x)
                                 !k' = k `plusF` fromIntegerF (toInteger (simdLength @x))
                             pure ((i', k'), k)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step (!i, k) = do let !i' = i + 1
                       pure ((i', k), i)
 
 -- | Generate @n@ values with a given step: @[i0, i0+s, i0+2*s, ...]@.
-{-# INLINE [1] enumFromStepN #-}
+{-# INLINE_FUSED enumFromStepN #-}
 enumFromStepN :: forall x m a. (Monad m, EnumFromZero x a) => a -> a -> Int -> Stream m x a
 enumFromStepN i0 s !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` broadcast i0) n
   where
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep (!i, !k) = do let !i' = i + s * fromIntegral (simdLength @x)
                                 !k' = k `plusF` broadcast (s * fromIntegral (simdLength @x))
                             pure ((i', k'), k)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step (!i, k) = do let !i' = i + s
                       pure ((i', k), i)
 
 -- | Lift a pure stream into an arbitrary monad.
-{-# INLINE [1] lift #-}
+{-# INLINE_FUSED lift #-}
 lift :: forall x m a. Monad m => Stream Identity x a -> Stream m x a
 lift (MkStream multiStep step s0 n) = MkStream (pure . runIdentity . multiStep) (pure . runIdentity . step) s0 n

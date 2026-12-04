@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 -- |
 -- Conversion between @vector@ vectors and SIMD-aware streams
 -- ('Data.Simdy.Internal.Stream.Stream').
@@ -22,47 +23,43 @@ import qualified Data.Vector.Generic as VG
 import qualified Data.Vector.Generic.Mutable as VGM
 import           Prelude hiding (mapM, zip, zip3, zipWith, zipWith3)
 
--- INLINE_FUSED: INLINE [1]
--- INLINE_INNER: INLINE [0]
+#define INLINE_FUSED INLINE [1]
+#define INLINE_INNER INLINE [1]
 
 -- | Convert an immutable vector into a 'Stream' for fusion.
-{-# INLINE [1] stream #-}
+{-# INLINE_FUSED stream #-}
 stream :: forall f m v a. (Monad m, SIMDVector v f a) => v a -> Stream m f a
 stream !v = MkStream multiStep step 0 (VG.length v)
   where
     m = simdLength @f
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep !i = do let !x = unsafeIndexMulti v i
                           !j = i + m
                       pure (j, x)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step !i = let !x = VG.unsafeIndex v i
                   !j = i + 1
               in pure (j, x)
 
 -- | Convert a mutable vector into a 'Stream' for fusion.
-{-# INLINE [1] mstream #-}
+{-# INLINE_FUSED mstream #-}
 mstream :: forall f m v a. (PrimMonad m, SIMDMVector v f a) => v (PrimState m) a -> Stream m f a
 mstream !v = MkStream multiStep step 0 (VGM.length v)
   where
     m = simdLength @f
-    -- INLINE_INNER
-    {-# INLINE [0] multiStep #-}
+    {-# INLINE_INNER multiStep #-}
     multiStep !i = stToPrim $ do
       !x <- unsafeReadMulti v i
       let !j = i + m
       pure (j, x)
-    -- INLINE_INNER
-    {-# INLINE [0] step #-}
+    {-# INLINE_INNER step #-}
     step !i = stToPrim $ do
       !x <- VGM.unsafeRead v i
       let !j = i + 1
       pure (j, x)
 
 -- | Write a stream into a new mutable vector.
-{-# INLINE [1] munstream #-}
+{-# INLINE_FUSED munstream #-}
 munstream :: forall f m v a. (PrimMonad m, SIMDMVector v f a) => Stream m f a -> m (v (PrimState m) a)
 munstream (MkStream multiStep step s0 n) = do
   !v <- VGM.unsafeNew n
@@ -91,12 +88,12 @@ unstreamAsMutable = munstream . lift
 data New v a = MkNew (forall s. ST s (VG.Mutable v s a))
 
 -- | Convert a pure stream into a delayed vector construction.
-{-# INLINE [1] unstreamAsNew #-}
+{-# INLINE_FUSED unstreamAsNew #-}
 unstreamAsNew :: SIMDVector v f a => Stream Identity f a -> New v a
 unstreamAsNew s = MkNew (munstream (lift s))
 
 -- | Execute a delayed vector construction, freezing the result.
-{-# INLINE [1] new #-}
+{-# INLINE_FUSED new #-}
 new :: VG.Vector v a => New v a -> v a
 new (MkNew m) = runST (m >>= VG.unsafeFreeze)
 
