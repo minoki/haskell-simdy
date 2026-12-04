@@ -404,10 +404,12 @@ fold append initial = runIdentity . Stream.fold append initial . stream
 fold' :: forall x v a. (SIMD x, SIMDElement a, SIMDVector v x a) => (forall xx. SIMD xx => xx a -> xx a -> xx a) -> x a -> v a -> a
 fold' append initial = runIdentity . Stream.fold' append initial . stream
 
+-- | Return 'True' if all elements are 'True'. Short-circuits on the first 'False'.
 {-# INLINE and #-}
 and :: forall x v. (SIMD x, SIMDVector v x Bool) => v Bool -> Bool
 and = runIdentity . Stream.and @x . stream
 
+-- | Return 'True' if any element is 'True'. Short-circuits on the first 'True'.
 {-# INLINE or #-}
 or :: forall x v. (SIMD x, SIMDVector v x Bool) => v Bool -> Bool
 or = runIdentity . Stream.or @x . stream

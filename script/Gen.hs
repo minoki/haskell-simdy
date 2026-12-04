@@ -539,7 +539,10 @@ gen !vecCount !maxBits
             vecBitCount = min (max bitCount 128) maxBits
         in if maxBits == 0
            then (if isFloating
-                 then ["negate" ++ tyCon ++ name ++ " :: " ++ tyCon <+> name ++ " -> " ++ tyCon <+> name
+                 then ["-- | Lane-wise negation of @" ++ tyCon <+> name ++ "@."
+                      ,"-- This is a monomorphic function (rather than a class method) so that"
+                      ,"-- rewrite rules can turn negated products into fused multiply-add operations."
+                      ,"negate" ++ tyCon ++ name ++ " :: " ++ tyCon <+> name ++ " -> " ++ tyCon <+> name
                       ,"negate" ++ tyCon ++ name ++ " (Mk" ++ name ++ tyCon ++ "WithElems " ++ spaceSep ["x" ++ show i | i <- [0..vecCount-1]] ++ ") = Mk" ++ name ++ tyCon ++ "WithElems " ++ spaceSep ["(- x" ++ show i ++ ")" | i <- [0..vecCount-1]]
                       ,"#if defined(USE_FMA)"
                       ,"{-# INLINE [0] negate" ++ tyCon ++ name ++ " #-}"
@@ -570,7 +573,10 @@ gen !vecCount !maxBits
                  suffix | shortVecCount == 1 = ""
                         | otherwise = "WithVec" ++ show vecBitCount
              in (if isFloating
-                 then ["negate" ++ tyCon ++ name ++ " :: " ++ tyCon <+> name ++ " -> " ++ tyCon <+> name
+                 then ["-- | Lane-wise negation of @" ++ tyCon <+> name ++ "@."
+                      ,"-- This is a monomorphic function (rather than a class method) so that"
+                      ,"-- rewrite rules can turn negated products into fused multiply-add operations."
+                      ,"negate" ++ tyCon ++ name ++ " :: " ++ tyCon <+> name ++ " -> " ++ tyCon <+> name
                       ,"negate" ++ tyCon ++ name ++ " (Mk" ++ name ++ tyCon ++ suffix ++ " " ++ spaceSep ["u" ++ show i | i <- [0..shortVecCount-1]] ++ ") = Mk" ++ name ++ tyCon ++ suffix ++ " " ++ spaceSep ["(negate" ++ shortVecName ++ "# u" ++ show i ++ ")" | i <- [0..shortVecCount-1]]
                       ,"#if defined(USE_FMA)"
                       ,"{-# INLINE [0] negate" ++ tyCon ++ name ++ " #-}"
@@ -1589,16 +1595,23 @@ main = do
     ,"module Data.Simdy.Internal.Class.Generated where"]
     ++ concatMap (\n -> ["-- | Pack\\/unpack " ++ show n ++ "-lane SIMD vectors from\\/to individual scalar elements."
                         ,"class PackX" ++ show n ++ " x a where"
+                        ,"  -- | Construct a vector from its elements, in lane order."
                         ,"  mkX" ++ show n ++ " :: " ++ concat (replicate n "a -> ") ++ "x a"
+                        ,"  -- | Extract the elements of a vector, in lane order."
                         ,"  unpackX" ++ show n ++ " :: x a -> (" ++ commaSep (replicate n "a") ++ ")"
+                        ,"-- | Bidirectional pattern synonym for constructing and deconstructing a " ++ show n ++ "-lane vector."
                         ,"pattern MkX" ++ show n ++ " :: PackX" ++ show n ++ " x a => " ++ concat (replicate n "a -> ") ++ "x a"
                         ,"pattern MkX" ++ show n ++ concat [" x" ++ show i | i <- [0..n-1]] ++ " <- (unpackX" ++ show n ++ " -> " ++ parens (commaSep ["x" ++ show i | i <- [0..n-1]]) ++ ") where"
                         ,"  MkX" ++ show n ++ " = mkX" ++ show n
+                        ,"-- | Construct a " ++ show n ++ "-lane vector from a tuple of elements."
                         ,"packX" ++ show n ++ " :: PackX" ++ show n ++ " x a => (" ++ commaSep (replicate n "a") ++ ") -> x a"
                         ,"packX" ++ show n ++ " (" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ ") = mkX" ++ show n ++ concat [" a" ++ show i | i <- [0..n-1]]
+                        ,"-- | Convert a " ++ show n ++ "-lane vector to a list of its elements."
                         ,"toListX" ++ show n ++ " :: PackX" ++ show n ++ " x a => x a -> [a]"
                         ,"toListX" ++ show n ++ " v = case unpackX" ++ show n ++ " v of"
                         ,"  (" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ ") -> [" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ "]"
+                        ,"-- | Construct a " ++ show n ++ "-lane vector from a list of elements."
+                        ,"-- The list must contain exactly " ++ show n ++ " elements; otherwise an error is raised."
                         ,"fromListX" ++ show n ++ " :: PackX" ++ show n ++ " x a => [a] -> x a"
                         ,"fromListX" ++ show n ++ " [" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ "] = mkX" ++ show n ++ concat [" a" ++ show i | i <- [0..n-1]]
                         ,"fromListX" ++ show n ++ " xs | length xs < " ++ show n ++ " = error \"fromListX" ++ show n ++ ": List too short\""

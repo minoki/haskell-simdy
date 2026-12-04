@@ -20,7 +20,9 @@ import qualified Prelude
 class MinMax a where
   type MinMaxIsCompatibleWithOrd a :: Constraint
   type MinMaxIsCompatibleWithOrd a = ()
+  -- | Lane-wise minimum. For floating-point types, NaN is propagated.
   min :: a -> a -> a
+  -- | Lane-wise maximum. For floating-point types, NaN is propagated.
   max :: a -> a -> a
   -- | Like 'min', but returns the numeric value if one argument is NaN.
   minimumNumber :: a -> a -> a
@@ -51,27 +53,35 @@ deriving via Scalar Word16 instance MinMax Word16
 deriving via Scalar Word32 instance MinMax Word32
 deriving via Scalar Word64 instance MinMax Word64
 
+-- | IEEE 754-2019 @minimum@ (propagates NaN; @-0 < +0@) on 'Float'.
 foreign import ccall unsafe "hs_simdy_minimumFloat"
   minimumFloat :: Float -> Float -> Float
 
+-- | IEEE 754-2019 @maximum@ (propagates NaN; @-0 < +0@) on 'Float'.
 foreign import ccall unsafe "hs_simdy_maximumFloat"
   maximumFloat :: Float -> Float -> Float
 
+-- | IEEE 754-2019 @minimumNumber@ (prefers a number over NaN; @-0 < +0@) on 'Float'.
 foreign import ccall unsafe "hs_simdy_minimumNumberFloat"
   minimumNumberFloat :: Float -> Float -> Float
 
+-- | IEEE 754-2019 @maximumNumber@ (prefers a number over NaN; @-0 < +0@) on 'Float'.
 foreign import ccall unsafe "hs_simdy_maximumNumberFloat"
   maximumNumberFloat :: Float -> Float -> Float
 
+-- | IEEE 754-2019 @minimum@ (propagates NaN; @-0 < +0@) on 'Double'.
 foreign import ccall unsafe "hs_simdy_minimumDouble"
   minimumDouble :: Double -> Double -> Double
 
+-- | IEEE 754-2019 @maximum@ (propagates NaN; @-0 < +0@) on 'Double'.
 foreign import ccall unsafe "hs_simdy_maximumDouble"
   maximumDouble :: Double -> Double -> Double
 
+-- | IEEE 754-2019 @minimumNumber@ (prefers a number over NaN; @-0 < +0@) on 'Double'.
 foreign import ccall unsafe "hs_simdy_minimumNumberDouble"
   minimumNumberDouble :: Double -> Double -> Double
 
+-- | IEEE 754-2019 @maximumNumber@ (prefers a number over NaN; @-0 < +0@) on 'Double'.
 foreign import ccall unsafe "hs_simdy_maximumNumberDouble"
   maximumNumberDouble :: Double -> Double -> Double
 

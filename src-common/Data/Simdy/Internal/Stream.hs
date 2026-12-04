@@ -192,6 +192,8 @@ zip5 = zipWith5D mkTuple5 (,,,,)
 zip6 :: forall x m a b c d e f. (Monad m, LiftConstructor x) => Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d -> Stream m x e -> Stream m x f -> Stream m x (a, b, c, d, e, f)
 zip6 = zipWith6D mkTuple6 (,,,,,)
 
+-- | Return 'True' if all elements of the stream are 'True'.
+-- Consumes the stream only up to the first 'False'.
 {-# INLINE [1] and #-}
 and :: forall x m. (Monad m, KnownSIMDLength x, BooleanReduction x) => Stream m x Bool -> m Bool
 and (MkStream multiStep step s0 n) = loop n s0
@@ -207,6 +209,8 @@ and (MkStream multiStep step s0 n) = loop n s0
                              else pure False
               | otherwise = pure True
 
+-- | Return 'True' if any element of the stream is 'True'.
+-- Consumes the stream only up to the first 'True'.
 {-# INLINE [1] or #-}
 or :: forall x m. (Monad m, KnownSIMDLength x, BooleanReduction x) => Stream m x Bool -> m Bool
 or (MkStream multiStep step s0 n) = loop n s0

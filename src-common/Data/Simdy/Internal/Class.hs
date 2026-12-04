@@ -406,26 +406,43 @@ instance BooleanReduction Identity where
   {-# INLINE horizontalAndBool #-}
   {-# INLINE horizontalOrBool #-}
 
+-- | Conversion between masks and bit sets. Lane /i/ of a mask corresponds to bit /i/.
 class PackMask x where
+  -- | Pack a mask into a non-negative integer.
   maskToNatural :: x Bool -> Natural
+  -- | Unpack the low bits of a natural number into a mask. Higher bits are ignored.
   maskFromNatural :: Natural -> x Bool
+  -- | Pack a mask into a non-negative integer.
   maskToInteger :: x Bool -> Integer
+  -- | Unpack the low bits of an integer into a mask. Higher bits are ignored.
   maskFromInteger :: Integer -> x Bool
 
+-- | Conversion between 8-lane masks and 'Word8'.
 class PackMask x => PackMask8 x where
+  -- | Pack a mask into a bit set. Lane /i/ corresponds to bit /i/.
   maskToWord8 :: x Bool -> Word8
+  -- | Unpack a bit set into a mask. Bit /i/ corresponds to lane /i/.
   maskFromWord8 :: Word8 -> x Bool
 
+-- | Conversion between 16-lane masks and 'Word16'.
 class PackMask x => PackMask16 x where
+  -- | Pack a mask into a bit set. Lane /i/ corresponds to bit /i/.
   maskToWord16 :: x Bool -> Word16
+  -- | Unpack a bit set into a mask. Bit /i/ corresponds to lane /i/.
   maskFromWord16 :: Word16 -> x Bool
 
+-- | Conversion between 32-lane masks and 'Word32'.
 class PackMask x => PackMask32 x where
+  -- | Pack a mask into a bit set. Lane /i/ corresponds to bit /i/.
   maskToWord32 :: x Bool -> Word32
+  -- | Unpack a bit set into a mask. Bit /i/ corresponds to lane /i/.
   maskFromWord32 :: Word32 -> x Bool
 
+-- | Conversion between 64-lane masks and 'Word64'.
 class PackMask x => PackMask64 x where
+  -- | Pack a mask into a bit set. Lane /i/ corresponds to bit /i/.
   maskToWord64 :: x Bool -> Word64
+  -- | Unpack a bit set into a mask. Bit /i/ corresponds to lane /i/.
   maskFromWord64 :: Word64 -> x Bool
 
 instance PackMask Identity where

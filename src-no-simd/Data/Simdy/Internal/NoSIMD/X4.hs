@@ -137,6 +137,9 @@ instance MinMax (X4 Float) where
   {-# INLINE max #-}
   {-# INLINE minimumNumber #-}
   {-# INLINE maximumNumber #-}
+-- | Lane-wise negation of @X4 Float@.
+-- This is a monomorphic function (rather than a class method) so that
+-- rewrite rules can turn negated products into fused multiply-add operations.
 negateX4Float :: X4 Float -> X4 Float
 negateX4Float (MkFloatX4WithElems x0 x1 x2 x3) = MkFloatX4WithElems (- x0) (- x1) (- x2) (- x3)
 #if defined(USE_FMA)
@@ -238,6 +241,9 @@ instance MinMax (X4 Double) where
   {-# INLINE max #-}
   {-# INLINE minimumNumber #-}
   {-# INLINE maximumNumber #-}
+-- | Lane-wise negation of @X4 Double@.
+-- This is a monomorphic function (rather than a class method) so that
+-- rewrite rules can turn negated products into fused multiply-add operations.
 negateX4Double :: X4 Double -> X4 Double
 negateX4Double (MkDoubleX4WithElems x0 x1 x2 x3) = MkDoubleX4WithElems (- x0) (- x1) (- x2) (- x3)
 #if defined(USE_FMA)

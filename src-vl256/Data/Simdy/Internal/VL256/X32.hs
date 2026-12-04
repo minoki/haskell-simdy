@@ -141,6 +141,9 @@ instance MinMax (X32 Float) where
   {-# INLINE max #-}
   {-# INLINE minimumNumber #-}
   {-# INLINE maximumNumber #-}
+-- | Lane-wise negation of @X32 Float@.
+-- This is a monomorphic function (rather than a class method) so that
+-- rewrite rules can turn negated products into fused multiply-add operations.
 negateX32Float :: X32 Float -> X32 Float
 negateX32Float (MkFloatX32WithVec256 u0 u1 u2 u3) = MkFloatX32WithVec256 (negateFloatX8# u0) (negateFloatX8# u1) (negateFloatX8# u2) (negateFloatX8# u3)
 #if defined(USE_FMA)
@@ -243,6 +246,9 @@ instance MinMax (X32 Double) where
   {-# INLINE max #-}
   {-# INLINE minimumNumber #-}
   {-# INLINE maximumNumber #-}
+-- | Lane-wise negation of @X32 Double@.
+-- This is a monomorphic function (rather than a class method) so that
+-- rewrite rules can turn negated products into fused multiply-add operations.
 negateX32Double :: X32 Double -> X32 Double
 negateX32Double (MkDoubleX32WithVec256 u0 u1 u2 u3 u4 u5 u6 u7) = MkDoubleX32WithVec256 (negateDoubleX4# u0) (negateDoubleX4# u1) (negateDoubleX4# u2) (negateDoubleX4# u3) (negateDoubleX4# u4) (negateDoubleX4# u5) (negateDoubleX4# u6) (negateDoubleX4# u7)
 #if defined(USE_FMA)

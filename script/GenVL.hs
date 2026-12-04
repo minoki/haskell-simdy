@@ -401,21 +401,33 @@ genMod name imports comment = unlines $
     ++ "\n    )"
   ,""
   ] ++ concat (List.intersperse [""] $
-    [["unaryShuffle" ++ x ++ " :: " ++ x ++ " a -> forall t -> UnaryShuffleT (Tuple" ++ show n ++ "ToList t) " ++ x ++ " a => " ++ x ++ " a"
+    [["-- | Rearrange the " ++ show n ++ " lanes of a vector. The type-level tuple @t@ gives,"
+    ,"-- for each output lane, the index (@0.." ++ show (n-1) ++ "@) of the input lane to take."
+    ,"unaryShuffle" ++ x ++ " :: " ++ x ++ " a -> forall t -> UnaryShuffleT (Tuple" ++ show n ++ "ToList t) " ++ x ++ " a => " ++ x ++ " a"
     ,"unaryShuffle" ++ x ++ " v t = unaryShuffle @(Tuple" ++ show n ++ "ToList t) v"
     ,"{-# INLINE unaryShuffle" ++ x ++ " #-}"
     ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]] ++
-    [["binaryShuffle" ++ x ++ " :: " ++ x ++ " a -> " ++ x ++ " a -> forall t -> BinaryShuffleT (Tuple" ++ show n ++ "ToList t) " ++ x ++ " a => " ++ x ++ " a"
+    [["-- | Select lanes from the concatenation of two " ++ show n ++ "-lane vectors. The type-level"
+    ,"-- tuple @t@ gives, for each output lane, an index: @0.." ++ show (n-1) ++ "@ refers to the first"
+    ,"-- vector and @" ++ show n ++ ".." ++ show (2*n-1) ++ "@ to the second."
+    ,"binaryShuffle" ++ x ++ " :: " ++ x ++ " a -> " ++ x ++ " a -> forall t -> BinaryShuffleT (Tuple" ++ show n ++ "ToList t) " ++ x ++ " a => " ++ x ++ " a"
     ,"binaryShuffle" ++ x ++ " u v t = binaryShuffle @(Tuple" ++ show n ++ "ToList t) u v"
     ,"{-# INLINE binaryShuffle" ++ x ++ " #-}"
     ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]]) ++
   [""] ++
   concat (List.intersperse [""] $
-    [["unaryShuffleWith" ++ x ++ " :: forall " ++ spaceSep ["i" ++ show i | i <- [0..n-1]] ++ " a. UnaryShuffleT '[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "] " ++ x ++ " a => ((" ++ commaSep ["Proxy " ++ show i | i <- [0..n-1]] ++ ") -> (" ++ commaSep ["Proxy i" ++ show i | i <- [0..n-1]] ++ ")) -> " ++ x ++ " a -> " ++ x ++ " a"
+    [["-- | Rearrange the " ++ show n ++ " lanes of a vector. The indices are given by a function"
+    ,"-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies."
+    ,"-- The function is never called; only its type is used."
+    ,"unaryShuffleWith" ++ x ++ " :: forall " ++ spaceSep ["i" ++ show i | i <- [0..n-1]] ++ " a. UnaryShuffleT '[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "] " ++ x ++ " a => ((" ++ commaSep ["Proxy " ++ show i | i <- [0..n-1]] ++ ") -> (" ++ commaSep ["Proxy i" ++ show i | i <- [0..n-1]] ++ ")) -> " ++ x ++ " a -> " ++ x ++ " a"
     ,"unaryShuffleWith" ++ x ++ " _ = unaryShuffle @'[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "]"
     ,"{-# INLINE unaryShuffleWith" ++ x ++ " #-}"
     ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]] ++
-    [["binaryShuffleWith" ++ x ++ " :: forall " ++ spaceSep ["i" ++ show i | i <- [0..n-1]] ++ " a. BinaryShuffleT '[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "] " ++ x ++ " a => ((" ++ commaSep ["Proxy " ++ show i | i <- [0..n-1]] ++ ") -> (" ++ commaSep ["Proxy " ++ show i | i <- [n..2*n-1]] ++ ") -> (" ++ commaSep ["Proxy i" ++ show i | i <- [0..n-1]] ++ ")) -> " ++ x ++ " a -> " ++ x ++ " a -> " ++ x ++ " a"
+    [["-- | Select lanes from the concatenation of two " ++ show n ++ "-lane vectors. The indices are"
+    ,"-- given by a function that takes the lane proxies of the first and second vectors"
+    ,"-- and returns a tuple of output-lane proxies."
+    ,"-- The function is never called; only its type is used."
+    ,"binaryShuffleWith" ++ x ++ " :: forall " ++ spaceSep ["i" ++ show i | i <- [0..n-1]] ++ " a. BinaryShuffleT '[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "] " ++ x ++ " a => ((" ++ commaSep ["Proxy " ++ show i | i <- [0..n-1]] ++ ") -> (" ++ commaSep ["Proxy " ++ show i | i <- [n..2*n-1]] ++ ") -> (" ++ commaSep ["Proxy i" ++ show i | i <- [0..n-1]] ++ ")) -> " ++ x ++ " a -> " ++ x ++ " a -> " ++ x ++ " a"
     ,"binaryShuffleWith" ++ x ++ " _ = binaryShuffle @'[" ++ commaSep ["i" ++ show i | i <- [0..n-1]] ++ "]"
     ,"{-# INLINE binaryShuffleWith" ++ x ++ " #-}"
     ] | (x,n) <- zip properVecTypes [2,4,8,16,32,64]]) ++

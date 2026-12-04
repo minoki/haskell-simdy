@@ -625,98 +625,170 @@ type BinaryShuffle indices x
     , BinaryShuffleT indices x ()
     )
 
+-- | Rearrange the 2 lanes of a vector. The type-level tuple @t@ gives,
+-- for each output lane, the index (@0..1@) of the input lane to take.
 unaryShuffleX2 :: X2 a -> forall t -> UnaryShuffleT (Tuple2ToList t) X2 a => X2 a
 unaryShuffleX2 v t = unaryShuffle @(Tuple2ToList t) v
 {-# INLINE unaryShuffleX2 #-}
 
+-- | Rearrange the 4 lanes of a vector. The type-level tuple @t@ gives,
+-- for each output lane, the index (@0..3@) of the input lane to take.
 unaryShuffleX4 :: X4 a -> forall t -> UnaryShuffleT (Tuple4ToList t) X4 a => X4 a
 unaryShuffleX4 v t = unaryShuffle @(Tuple4ToList t) v
 {-# INLINE unaryShuffleX4 #-}
 
+-- | Rearrange the 8 lanes of a vector. The type-level tuple @t@ gives,
+-- for each output lane, the index (@0..7@) of the input lane to take.
 unaryShuffleX8 :: X8 a -> forall t -> UnaryShuffleT (Tuple8ToList t) X8 a => X8 a
 unaryShuffleX8 v t = unaryShuffle @(Tuple8ToList t) v
 {-# INLINE unaryShuffleX8 #-}
 
+-- | Rearrange the 16 lanes of a vector. The type-level tuple @t@ gives,
+-- for each output lane, the index (@0..15@) of the input lane to take.
 unaryShuffleX16 :: X16 a -> forall t -> UnaryShuffleT (Tuple16ToList t) X16 a => X16 a
 unaryShuffleX16 v t = unaryShuffle @(Tuple16ToList t) v
 {-# INLINE unaryShuffleX16 #-}
 
+-- | Rearrange the 32 lanes of a vector. The type-level tuple @t@ gives,
+-- for each output lane, the index (@0..31@) of the input lane to take.
 unaryShuffleX32 :: X32 a -> forall t -> UnaryShuffleT (Tuple32ToList t) X32 a => X32 a
 unaryShuffleX32 v t = unaryShuffle @(Tuple32ToList t) v
 {-# INLINE unaryShuffleX32 #-}
 
+-- | Rearrange the 64 lanes of a vector. The type-level tuple @t@ gives,
+-- for each output lane, the index (@0..63@) of the input lane to take.
 unaryShuffleX64 :: X64 a -> forall t -> UnaryShuffleT (Tuple64ToList t) X64 a => X64 a
 unaryShuffleX64 v t = unaryShuffle @(Tuple64ToList t) v
 {-# INLINE unaryShuffleX64 #-}
 
+-- | Select lanes from the concatenation of two 2-lane vectors. The type-level
+-- tuple @t@ gives, for each output lane, an index: @0..1@ refers to the first
+-- vector and @2..3@ to the second.
 binaryShuffleX2 :: X2 a -> X2 a -> forall t -> BinaryShuffleT (Tuple2ToList t) X2 a => X2 a
 binaryShuffleX2 u v t = binaryShuffle @(Tuple2ToList t) u v
 {-# INLINE binaryShuffleX2 #-}
 
+-- | Select lanes from the concatenation of two 4-lane vectors. The type-level
+-- tuple @t@ gives, for each output lane, an index: @0..3@ refers to the first
+-- vector and @4..7@ to the second.
 binaryShuffleX4 :: X4 a -> X4 a -> forall t -> BinaryShuffleT (Tuple4ToList t) X4 a => X4 a
 binaryShuffleX4 u v t = binaryShuffle @(Tuple4ToList t) u v
 {-# INLINE binaryShuffleX4 #-}
 
+-- | Select lanes from the concatenation of two 8-lane vectors. The type-level
+-- tuple @t@ gives, for each output lane, an index: @0..7@ refers to the first
+-- vector and @8..15@ to the second.
 binaryShuffleX8 :: X8 a -> X8 a -> forall t -> BinaryShuffleT (Tuple8ToList t) X8 a => X8 a
 binaryShuffleX8 u v t = binaryShuffle @(Tuple8ToList t) u v
 {-# INLINE binaryShuffleX8 #-}
 
+-- | Select lanes from the concatenation of two 16-lane vectors. The type-level
+-- tuple @t@ gives, for each output lane, an index: @0..15@ refers to the first
+-- vector and @16..31@ to the second.
 binaryShuffleX16 :: X16 a -> X16 a -> forall t -> BinaryShuffleT (Tuple16ToList t) X16 a => X16 a
 binaryShuffleX16 u v t = binaryShuffle @(Tuple16ToList t) u v
 {-# INLINE binaryShuffleX16 #-}
 
+-- | Select lanes from the concatenation of two 32-lane vectors. The type-level
+-- tuple @t@ gives, for each output lane, an index: @0..31@ refers to the first
+-- vector and @32..63@ to the second.
 binaryShuffleX32 :: X32 a -> X32 a -> forall t -> BinaryShuffleT (Tuple32ToList t) X32 a => X32 a
 binaryShuffleX32 u v t = binaryShuffle @(Tuple32ToList t) u v
 {-# INLINE binaryShuffleX32 #-}
 
+-- | Select lanes from the concatenation of two 64-lane vectors. The type-level
+-- tuple @t@ gives, for each output lane, an index: @0..63@ refers to the first
+-- vector and @64..127@ to the second.
 binaryShuffleX64 :: X64 a -> X64 a -> forall t -> BinaryShuffleT (Tuple64ToList t) X64 a => X64 a
 binaryShuffleX64 u v t = binaryShuffle @(Tuple64ToList t) u v
 {-# INLINE binaryShuffleX64 #-}
 
+-- | Rearrange the 2 lanes of a vector. The indices are given by a function
+-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 unaryShuffleWithX2 :: forall i0 i1 a. UnaryShuffleT '[i0, i1] X2 a => ((Proxy 0, Proxy 1) -> (Proxy i0, Proxy i1)) -> X2 a -> X2 a
 unaryShuffleWithX2 _ = unaryShuffle @'[i0, i1]
 {-# INLINE unaryShuffleWithX2 #-}
 
+-- | Rearrange the 4 lanes of a vector. The indices are given by a function
+-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 unaryShuffleWithX4 :: forall i0 i1 i2 i3 a. UnaryShuffleT '[i0, i1, i2, i3] X4 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3)) -> X4 a -> X4 a
 unaryShuffleWithX4 _ = unaryShuffle @'[i0, i1, i2, i3]
 {-# INLINE unaryShuffleWithX4 #-}
 
+-- | Rearrange the 8 lanes of a vector. The indices are given by a function
+-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 unaryShuffleWithX8 :: forall i0 i1 i2 i3 i4 i5 i6 i7 a. UnaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7] X8 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7)) -> X8 a -> X8 a
 unaryShuffleWithX8 _ = unaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7]
 {-# INLINE unaryShuffleWithX8 #-}
 
+-- | Rearrange the 16 lanes of a vector. The indices are given by a function
+-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 unaryShuffleWithX16 :: forall i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 i14 i15 a. UnaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15] X16 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7, Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7, Proxy i8, Proxy i9, Proxy i10, Proxy i11, Proxy i12, Proxy i13, Proxy i14, Proxy i15)) -> X16 a -> X16 a
 unaryShuffleWithX16 _ = unaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15]
 {-# INLINE unaryShuffleWithX16 #-}
 
+-- | Rearrange the 32 lanes of a vector. The indices are given by a function
+-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 unaryShuffleWithX32 :: forall i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 i14 i15 i16 i17 i18 i19 i20 i21 i22 i23 i24 i25 i26 i27 i28 i29 i30 i31 a. UnaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31] X32 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7, Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15, Proxy 16, Proxy 17, Proxy 18, Proxy 19, Proxy 20, Proxy 21, Proxy 22, Proxy 23, Proxy 24, Proxy 25, Proxy 26, Proxy 27, Proxy 28, Proxy 29, Proxy 30, Proxy 31) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7, Proxy i8, Proxy i9, Proxy i10, Proxy i11, Proxy i12, Proxy i13, Proxy i14, Proxy i15, Proxy i16, Proxy i17, Proxy i18, Proxy i19, Proxy i20, Proxy i21, Proxy i22, Proxy i23, Proxy i24, Proxy i25, Proxy i26, Proxy i27, Proxy i28, Proxy i29, Proxy i30, Proxy i31)) -> X32 a -> X32 a
 unaryShuffleWithX32 _ = unaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31]
 {-# INLINE unaryShuffleWithX32 #-}
 
+-- | Rearrange the 64 lanes of a vector. The indices are given by a function
+-- that maps a tuple of input-lane proxies to a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 unaryShuffleWithX64 :: forall i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 i14 i15 i16 i17 i18 i19 i20 i21 i22 i23 i24 i25 i26 i27 i28 i29 i30 i31 i32 i33 i34 i35 i36 i37 i38 i39 i40 i41 i42 i43 i44 i45 i46 i47 i48 i49 i50 i51 i52 i53 i54 i55 i56 i57 i58 i59 i60 i61 i62 i63 a. UnaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31, i32, i33, i34, i35, i36, i37, i38, i39, i40, i41, i42, i43, i44, i45, i46, i47, i48, i49, i50, i51, i52, i53, i54, i55, i56, i57, i58, i59, i60, i61, i62, i63] X64 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7, Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15, Proxy 16, Proxy 17, Proxy 18, Proxy 19, Proxy 20, Proxy 21, Proxy 22, Proxy 23, Proxy 24, Proxy 25, Proxy 26, Proxy 27, Proxy 28, Proxy 29, Proxy 30, Proxy 31, Proxy 32, Proxy 33, Proxy 34, Proxy 35, Proxy 36, Proxy 37, Proxy 38, Proxy 39, Proxy 40, Proxy 41, Proxy 42, Proxy 43, Proxy 44, Proxy 45, Proxy 46, Proxy 47, Proxy 48, Proxy 49, Proxy 50, Proxy 51, Proxy 52, Proxy 53, Proxy 54, Proxy 55, Proxy 56, Proxy 57, Proxy 58, Proxy 59, Proxy 60, Proxy 61, Proxy 62, Proxy 63) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7, Proxy i8, Proxy i9, Proxy i10, Proxy i11, Proxy i12, Proxy i13, Proxy i14, Proxy i15, Proxy i16, Proxy i17, Proxy i18, Proxy i19, Proxy i20, Proxy i21, Proxy i22, Proxy i23, Proxy i24, Proxy i25, Proxy i26, Proxy i27, Proxy i28, Proxy i29, Proxy i30, Proxy i31, Proxy i32, Proxy i33, Proxy i34, Proxy i35, Proxy i36, Proxy i37, Proxy i38, Proxy i39, Proxy i40, Proxy i41, Proxy i42, Proxy i43, Proxy i44, Proxy i45, Proxy i46, Proxy i47, Proxy i48, Proxy i49, Proxy i50, Proxy i51, Proxy i52, Proxy i53, Proxy i54, Proxy i55, Proxy i56, Proxy i57, Proxy i58, Proxy i59, Proxy i60, Proxy i61, Proxy i62, Proxy i63)) -> X64 a -> X64 a
 unaryShuffleWithX64 _ = unaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31, i32, i33, i34, i35, i36, i37, i38, i39, i40, i41, i42, i43, i44, i45, i46, i47, i48, i49, i50, i51, i52, i53, i54, i55, i56, i57, i58, i59, i60, i61, i62, i63]
 {-# INLINE unaryShuffleWithX64 #-}
 
+-- | Select lanes from the concatenation of two 2-lane vectors. The indices are
+-- given by a function that takes the lane proxies of the first and second vectors
+-- and returns a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 binaryShuffleWithX2 :: forall i0 i1 a. BinaryShuffleT '[i0, i1] X2 a => ((Proxy 0, Proxy 1) -> (Proxy 2, Proxy 3) -> (Proxy i0, Proxy i1)) -> X2 a -> X2 a -> X2 a
 binaryShuffleWithX2 _ = binaryShuffle @'[i0, i1]
 {-# INLINE binaryShuffleWithX2 #-}
 
+-- | Select lanes from the concatenation of two 4-lane vectors. The indices are
+-- given by a function that takes the lane proxies of the first and second vectors
+-- and returns a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 binaryShuffleWithX4 :: forall i0 i1 i2 i3 a. BinaryShuffleT '[i0, i1, i2, i3] X4 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3) -> (Proxy 4, Proxy 5, Proxy 6, Proxy 7) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3)) -> X4 a -> X4 a -> X4 a
 binaryShuffleWithX4 _ = binaryShuffle @'[i0, i1, i2, i3]
 {-# INLINE binaryShuffleWithX4 #-}
 
+-- | Select lanes from the concatenation of two 8-lane vectors. The indices are
+-- given by a function that takes the lane proxies of the first and second vectors
+-- and returns a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 binaryShuffleWithX8 :: forall i0 i1 i2 i3 i4 i5 i6 i7 a. BinaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7] X8 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7) -> (Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7)) -> X8 a -> X8 a -> X8 a
 binaryShuffleWithX8 _ = binaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7]
 {-# INLINE binaryShuffleWithX8 #-}
 
+-- | Select lanes from the concatenation of two 16-lane vectors. The indices are
+-- given by a function that takes the lane proxies of the first and second vectors
+-- and returns a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 binaryShuffleWithX16 :: forall i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 i14 i15 a. BinaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15] X16 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7, Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15) -> (Proxy 16, Proxy 17, Proxy 18, Proxy 19, Proxy 20, Proxy 21, Proxy 22, Proxy 23, Proxy 24, Proxy 25, Proxy 26, Proxy 27, Proxy 28, Proxy 29, Proxy 30, Proxy 31) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7, Proxy i8, Proxy i9, Proxy i10, Proxy i11, Proxy i12, Proxy i13, Proxy i14, Proxy i15)) -> X16 a -> X16 a -> X16 a
 binaryShuffleWithX16 _ = binaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15]
 {-# INLINE binaryShuffleWithX16 #-}
 
+-- | Select lanes from the concatenation of two 32-lane vectors. The indices are
+-- given by a function that takes the lane proxies of the first and second vectors
+-- and returns a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 binaryShuffleWithX32 :: forall i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 i14 i15 i16 i17 i18 i19 i20 i21 i22 i23 i24 i25 i26 i27 i28 i29 i30 i31 a. BinaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31] X32 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7, Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15, Proxy 16, Proxy 17, Proxy 18, Proxy 19, Proxy 20, Proxy 21, Proxy 22, Proxy 23, Proxy 24, Proxy 25, Proxy 26, Proxy 27, Proxy 28, Proxy 29, Proxy 30, Proxy 31) -> (Proxy 32, Proxy 33, Proxy 34, Proxy 35, Proxy 36, Proxy 37, Proxy 38, Proxy 39, Proxy 40, Proxy 41, Proxy 42, Proxy 43, Proxy 44, Proxy 45, Proxy 46, Proxy 47, Proxy 48, Proxy 49, Proxy 50, Proxy 51, Proxy 52, Proxy 53, Proxy 54, Proxy 55, Proxy 56, Proxy 57, Proxy 58, Proxy 59, Proxy 60, Proxy 61, Proxy 62, Proxy 63) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7, Proxy i8, Proxy i9, Proxy i10, Proxy i11, Proxy i12, Proxy i13, Proxy i14, Proxy i15, Proxy i16, Proxy i17, Proxy i18, Proxy i19, Proxy i20, Proxy i21, Proxy i22, Proxy i23, Proxy i24, Proxy i25, Proxy i26, Proxy i27, Proxy i28, Proxy i29, Proxy i30, Proxy i31)) -> X32 a -> X32 a -> X32 a
 binaryShuffleWithX32 _ = binaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31]
 {-# INLINE binaryShuffleWithX32 #-}
 
+-- | Select lanes from the concatenation of two 64-lane vectors. The indices are
+-- given by a function that takes the lane proxies of the first and second vectors
+-- and returns a tuple of output-lane proxies.
+-- The function is never called; only its type is used.
 binaryShuffleWithX64 :: forall i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 i14 i15 i16 i17 i18 i19 i20 i21 i22 i23 i24 i25 i26 i27 i28 i29 i30 i31 i32 i33 i34 i35 i36 i37 i38 i39 i40 i41 i42 i43 i44 i45 i46 i47 i48 i49 i50 i51 i52 i53 i54 i55 i56 i57 i58 i59 i60 i61 i62 i63 a. BinaryShuffleT '[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31, i32, i33, i34, i35, i36, i37, i38, i39, i40, i41, i42, i43, i44, i45, i46, i47, i48, i49, i50, i51, i52, i53, i54, i55, i56, i57, i58, i59, i60, i61, i62, i63] X64 a => ((Proxy 0, Proxy 1, Proxy 2, Proxy 3, Proxy 4, Proxy 5, Proxy 6, Proxy 7, Proxy 8, Proxy 9, Proxy 10, Proxy 11, Proxy 12, Proxy 13, Proxy 14, Proxy 15, Proxy 16, Proxy 17, Proxy 18, Proxy 19, Proxy 20, Proxy 21, Proxy 22, Proxy 23, Proxy 24, Proxy 25, Proxy 26, Proxy 27, Proxy 28, Proxy 29, Proxy 30, Proxy 31, Proxy 32, Proxy 33, Proxy 34, Proxy 35, Proxy 36, Proxy 37, Proxy 38, Proxy 39, Proxy 40, Proxy 41, Proxy 42, Proxy 43, Proxy 44, Proxy 45, Proxy 46, Proxy 47, Proxy 48, Proxy 49, Proxy 50, Proxy 51, Proxy 52, Proxy 53, Proxy 54, Proxy 55, Proxy 56, Proxy 57, Proxy 58, Proxy 59, Proxy 60, Proxy 61, Proxy 62, Proxy 63) -> (Proxy 64, Proxy 65, Proxy 66, Proxy 67, Proxy 68, Proxy 69, Proxy 70, Proxy 71, Proxy 72, Proxy 73, Proxy 74, Proxy 75, Proxy 76, Proxy 77, Proxy 78, Proxy 79, Proxy 80, Proxy 81, Proxy 82, Proxy 83, Proxy 84, Proxy 85, Proxy 86, Proxy 87, Proxy 88, Proxy 89, Proxy 90, Proxy 91, Proxy 92, Proxy 93, Proxy 94, Proxy 95, Proxy 96, Proxy 97, Proxy 98, Proxy 99, Proxy 100, Proxy 101, Proxy 102, Proxy 103, Proxy 104, Proxy 105, Proxy 106, Proxy 107, Proxy 108, Proxy 109, Proxy 110, Proxy 111, Proxy 112, Proxy 113, Proxy 114, Proxy 115, Proxy 116, Proxy 117, Proxy 118, Proxy 119, Proxy 120, Proxy 121, Proxy 122, Proxy 123, Proxy 124, Proxy 125, Proxy 126, Proxy 127) -> (Proxy i0, Proxy i1, Proxy i2, Proxy i3, Proxy i4, Proxy i5, Proxy i6, Proxy i7, Proxy i8, Proxy i9, Proxy i10, Proxy i11, Proxy i12, Proxy i13, Proxy i14, Proxy i15, Proxy i16, Proxy i17, Proxy i18, Proxy i19, Proxy i20, Proxy i21, Proxy i22, Proxy i23, Proxy i24, Proxy i25, Proxy i26, Proxy i27, Proxy i28, Proxy i29, Proxy i30, Proxy i31, Proxy i32, Proxy i33, Proxy i34, Proxy i35, Proxy i36, Proxy i37, Proxy i38, Proxy i39, Proxy i40, Proxy i41, Proxy i42, Proxy i43, Proxy i44, Proxy i45, Proxy i46, Proxy i47, Proxy i48, Proxy i49, Proxy i50, Proxy i51, Proxy i52, Proxy i53, Proxy i54, Proxy i55, Proxy i56, Proxy i57, Proxy i58, Proxy i59, Proxy i60, Proxy i61, Proxy i62, Proxy i63)) -> X64 a -> X64 a -> X64 a
 binaryShuffleWithX64 _ = binaryShuffle @'[i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30, i31, i32, i33, i34, i35, i36, i37, i38, i39, i40, i41, i42, i43, i44, i45, i46, i47, i48, i49, i50, i51, i52, i53, i54, i55, i56, i57, i58, i59, i60, i61, i62, i63]
 {-# INLINE binaryShuffleWithX64 #-}

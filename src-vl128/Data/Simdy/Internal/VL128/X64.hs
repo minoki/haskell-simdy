@@ -140,6 +140,9 @@ instance MinMax (X64 Float) where
   {-# INLINE max #-}
   {-# INLINE minimumNumber #-}
   {-# INLINE maximumNumber #-}
+-- | Lane-wise negation of @X64 Float@.
+-- This is a monomorphic function (rather than a class method) so that
+-- rewrite rules can turn negated products into fused multiply-add operations.
 negateX64Float :: X64 Float -> X64 Float
 negateX64Float (MkFloatX64WithVec128 u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15) = MkFloatX64WithVec128 (negateFloatX4# u0) (negateFloatX4# u1) (negateFloatX4# u2) (negateFloatX4# u3) (negateFloatX4# u4) (negateFloatX4# u5) (negateFloatX4# u6) (negateFloatX4# u7) (negateFloatX4# u8) (negateFloatX4# u9) (negateFloatX4# u10) (negateFloatX4# u11) (negateFloatX4# u12) (negateFloatX4# u13) (negateFloatX4# u14) (negateFloatX4# u15)
 #if defined(USE_FMA)
@@ -242,6 +245,9 @@ instance MinMax (X64 Double) where
   {-# INLINE max #-}
   {-# INLINE minimumNumber #-}
   {-# INLINE maximumNumber #-}
+-- | Lane-wise negation of @X64 Double@.
+-- This is a monomorphic function (rather than a class method) so that
+-- rewrite rules can turn negated products into fused multiply-add operations.
 negateX64Double :: X64 Double -> X64 Double
 negateX64Double (MkDoubleX64WithVec128 u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15 u16 u17 u18 u19 u20 u21 u22 u23 u24 u25 u26 u27 u28 u29 u30 u31) = MkDoubleX64WithVec128 (negateDoubleX2# u0) (negateDoubleX2# u1) (negateDoubleX2# u2) (negateDoubleX2# u3) (negateDoubleX2# u4) (negateDoubleX2# u5) (negateDoubleX2# u6) (negateDoubleX2# u7) (negateDoubleX2# u8) (negateDoubleX2# u9) (negateDoubleX2# u10) (negateDoubleX2# u11) (negateDoubleX2# u12) (negateDoubleX2# u13) (negateDoubleX2# u14) (negateDoubleX2# u15) (negateDoubleX2# u16) (negateDoubleX2# u17) (negateDoubleX2# u18) (negateDoubleX2# u19) (negateDoubleX2# u20) (negateDoubleX2# u21) (negateDoubleX2# u22) (negateDoubleX2# u23) (negateDoubleX2# u24) (negateDoubleX2# u25) (negateDoubleX2# u26) (negateDoubleX2# u27) (negateDoubleX2# u28) (negateDoubleX2# u29) (negateDoubleX2# u30) (negateDoubleX2# u31)
 #if defined(USE_FMA)
