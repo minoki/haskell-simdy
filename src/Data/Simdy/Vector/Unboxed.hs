@@ -6,7 +6,7 @@
 --
 -- This module provides width-specialized versions of common operations
 -- (e.g. 'mapX4', 'zipWithX8') that take a single rank-2 function
--- @(forall f. SIMD f => ...)@ and automatically derive both the SIMD and
+-- @(forall x. SIMD x => ...)@ and automatically derive both the SIMD and
 -- scalar implementations.
 --
 -- For the generic (any vector type) versions, see "Data.Simdy.Vector.Generic".

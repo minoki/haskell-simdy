@@ -10,7 +10,7 @@
 -- > import Data.Simdy
 -- >
 -- > -- Vector operations work polymorphically over all widths:
--- > addVectors :: (SIMD f, SIMDNum a) => f a -> f a -> f a
+-- > addVectors :: (SIMD x, SIMDNum a) => x a -> x a -> x a
 -- > addVectors x y = x + y
 --
 -- = Available vector widths

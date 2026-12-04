@@ -25,47 +25,47 @@ import           Data.Simdy.Internal.Default
 import           Prelude hiding (min, max)
 
 -- | Sum all lanes of a vector.
-horizontalSum :: (SIMD f, SIMDNum a) => f a -> a
+horizontalSum :: (SIMD x, SIMDNum a) => x a -> a
 horizontalSum = horizontalFold (+)
 {-# INLINE horizontalSum #-}
 
 -- | Multiply all lanes of a vector.
-horizontalProduct :: (SIMD f, SIMDNum a) => f a -> a
+horizontalProduct :: (SIMD x, SIMDNum a) => x a -> a
 horizontalProduct = horizontalFold (*)
 {-# INLINE horizontalProduct #-}
 
 -- | Minimum of all lanes (IEEE 754-2019: NaN-propagating).
-horizontalMin :: (SIMD f, SIMDMinMax a) => f a -> a
+horizontalMin :: (SIMD x, SIMDMinMax a) => x a -> a
 horizontalMin = horizontalFold min
 {-# INLINE horizontalMin #-}
 
 -- | Maximum of all lanes (IEEE 754-2019: NaN-propagating).
-horizontalMax :: (SIMD f, SIMDMinMax a) => f a -> a
+horizontalMax :: (SIMD x, SIMDMinMax a) => x a -> a
 horizontalMax = horizontalFold max
 {-# INLINE horizontalMax #-}
 
 -- | Minimum of all lanes, preferring numeric values over NaN.
-horizontalMinimumNumber :: (SIMD f, SIMDMinMax a) => f a -> a
+horizontalMinimumNumber :: (SIMD x, SIMDMinMax a) => x a -> a
 horizontalMinimumNumber = horizontalFold minimumNumber
 {-# INLINE horizontalMinimumNumber #-}
 
 -- | Maximum of all lanes, preferring numeric values over NaN.
-horizontalMaximumNumber :: (SIMD f, SIMDMinMax a) => f a -> a
+horizontalMaximumNumber :: (SIMD x, SIMDMinMax a) => x a -> a
 horizontalMaximumNumber = horizontalFold maximumNumber
 {-# INLINE horizontalMaximumNumber #-}
 
 -- | Bitwise AND of all lanes.
-horizontalAnd :: (SIMD f, SIMDBoolean a) => f a -> a
+horizontalAnd :: (SIMD x, SIMDBoolean a) => x a -> a
 horizontalAnd = horizontalFold (.&.)
 {-# INLINE [1] horizontalAnd #-}
 
 -- | Bitwise OR of all lanes.
-horizontalOr :: (SIMD f, SIMDBoolean a) => f a -> a
+horizontalOr :: (SIMD x, SIMDBoolean a) => x a -> a
 horizontalOr = horizontalFold (.|.)
 {-# INLINE [1] horizontalOr #-}
 
 -- | Bitwise XOR of all lanes.
-horizontalXor :: (SIMD f, SIMDBoolean a) => f a -> a
+horizontalXor :: (SIMD x, SIMDBoolean a) => x a -> a
 horizontalXor = horizontalFold xor
 {-# INLINE horizontalXor #-}
 

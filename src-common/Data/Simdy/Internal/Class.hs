@@ -37,8 +37,8 @@ import qualified Prelude
 
 -- | Provides a human-readable description of the SIMD backend (e.g. @\"X8;maxBits=128\"@).
 type ImplementationDescription :: (Type -> Type) -> Constraint
-class ImplementationDescription f where
-  implementationDescription :: Proxy f -> String
+class ImplementationDescription x where
+  implementationDescription :: Proxy x -> String
 
 instance ImplementationDescription Identity where
   implementationDescription _ = "Identity (scalar)"
@@ -48,36 +48,36 @@ instance ImplementationDescription Identity where
 -- For example, @HalfVector X8 = X4@ and @HalfVector X4 = X2@.
 -- Used by 'SplitShortVector' and @horizontalFold@.
 type HalfVector :: (Type -> Type) -> Type -> Type
-type family HalfVector f
+type family HalfVector x
 
 -- | Split a SIMD vector into two halves or join two halves into one.
-class SplitShortVector f a where
+class SplitShortVector x a where
   -- | Split a vector into its low and high halves.
-  splitShortVector :: f a -> (HalfVector f a, HalfVector f a)
+  splitShortVector :: x a -> (HalfVector x a, HalfVector x a)
   -- | Join two half-width vectors into a full-width vector.
-  joinShortVector :: HalfVector f a -> HalfVector f a -> f a
+  joinShortVector :: HalfVector x a -> HalfVector x a -> x a
 
 -- | Create a SIMD vector with all lanes set to the same value.
 --
 -- @broadcast x@ fills every element of the vector with @x@.
-class Broadcast f a where
-  broadcast :: a -> f a
+class Broadcast x a where
+  broadcast :: a -> x a
 
 instance Broadcast Identity a where
   broadcast = Identity
   {-# INLINE broadcast #-}
 
 -- | Apply a scalar function element-wise to a SIMD vector.
-class LiftSIMD f a b where
-  liftSIMD :: (a -> b) -> f a -> f b
+class LiftSIMD x a b where
+  liftSIMD :: (a -> b) -> x a -> x b
 
 instance LiftSIMD Identity a b where
   liftSIMD = coerce
   {-# INLINE liftSIMD #-}
 
 -- | Apply a binary scalar function element-wise to two SIMD vectors.
-class LiftSIMD2 f a b c where
-  liftSIMD2 :: (a -> b -> c) -> f a -> f b -> f c
+class LiftSIMD2 x a b c where
+  liftSIMD2 :: (a -> b -> c) -> x a -> x b -> x c
 
 instance LiftSIMD2 Identity a b c where
   liftSIMD2 = coerce
@@ -87,69 +87,69 @@ instance LiftSIMD2 Identity a b c where
 --
 -- This class enables working with tuples, 'Data.Monoid.Sum', 'Data.Monoid.Product',
 -- 'Data.Semigroup.Min', 'Data.Semigroup.Max', and 'Data.Complex.Complex' inside SIMD vectors.
-class LiftConstructor f where
-  mkTuple2 :: f a0 -> f a1 -> f (a0, a1)
-  mkTuple3 :: f a0 -> f a1 -> f a2 -> f (a0, a1, a2)
-  mkTuple4 :: f a0 -> f a1 -> f a2 -> f a3 -> f (a0, a1, a2, a3)
-  mkTuple5 :: f a0 -> f a1 -> f a2 -> f a3 -> f a4 -> f (a0, a1, a2, a3, a4)
-  mkTuple6 :: f a0 -> f a1 -> f a2 -> f a3 -> f a4 -> f a5 -> f (a0, a1, a2, a3, a4, a5)
-  deconstructTuple2 :: f (a0, a1) -> (f a0, f a1)
-  deconstructTuple3 :: f (a0, a1, a2) -> (f a0, f a1, f a2)
-  deconstructTuple4 :: f (a0, a1, a2, a3) -> (f a0, f a1, f a2, f a3)
-  deconstructTuple5 :: f (a0, a1, a2, a3, a4) -> (f a0, f a1, f a2, f a3, f a4)
-  deconstructTuple6 :: f (a0, a1, a2, a3, a4, a5) -> (f a0, f a1, f a2, f a3, f a4, f a5)
-  mkSum :: f a -> f (Sum a)
-  getSum' :: f (Sum a) -> f a
-  mkProduct :: f a -> f (Product a)
-  getProduct' :: f (Product a) -> f a
-  mkMin :: f a -> f (Min a)
-  getMin' :: f (Min a) -> f a
-  mkMax :: f a -> f (Max a)
-  getMax' :: f (Max a) -> f a
-  mkIEEEMin :: f a -> f (IEEEMin a)
-  getIEEEMin' :: f (IEEEMin a) -> f a
-  mkIEEEMax :: f a -> f (IEEEMax a)
-  getIEEEMax' :: f (IEEEMax a) -> f a
-  mkMinimumNumber :: f a -> f (MinimumNumber a)
-  getMinimumNumber' :: f (MinimumNumber a) -> f a
-  mkMaximumNumber :: f a -> f (MaximumNumber a)
-  getMaximumNumber' :: f (MaximumNumber a) -> f a
-  mkAll :: f Bool -> f All
-  getAll' :: f All -> f Bool
-  mkAny :: f Bool -> f Any
-  getAny' :: f Any -> f Bool
-  mkComplex :: f a -> f a -> f (Complex a)
-  deconstructComplex :: f (Complex a) -> (f a, f a)
+class LiftConstructor x where
+  mkTuple2 :: x a0 -> x a1 -> x (a0, a1)
+  mkTuple3 :: x a0 -> x a1 -> x a2 -> x (a0, a1, a2)
+  mkTuple4 :: x a0 -> x a1 -> x a2 -> x a3 -> x (a0, a1, a2, a3)
+  mkTuple5 :: x a0 -> x a1 -> x a2 -> x a3 -> x a4 -> x (a0, a1, a2, a3, a4)
+  mkTuple6 :: x a0 -> x a1 -> x a2 -> x a3 -> x a4 -> x a5 -> x (a0, a1, a2, a3, a4, a5)
+  deconstructTuple2 :: x (a0, a1) -> (x a0, x a1)
+  deconstructTuple3 :: x (a0, a1, a2) -> (x a0, x a1, x a2)
+  deconstructTuple4 :: x (a0, a1, a2, a3) -> (x a0, x a1, x a2, x a3)
+  deconstructTuple5 :: x (a0, a1, a2, a3, a4) -> (x a0, x a1, x a2, x a3, x a4)
+  deconstructTuple6 :: x (a0, a1, a2, a3, a4, a5) -> (x a0, x a1, x a2, x a3, x a4, x a5)
+  mkSum :: x a -> x (Sum a)
+  getSum' :: x (Sum a) -> x a
+  mkProduct :: x a -> x (Product a)
+  getProduct' :: x (Product a) -> x a
+  mkMin :: x a -> x (Min a)
+  getMin' :: x (Min a) -> x a
+  mkMax :: x a -> x (Max a)
+  getMax' :: x (Max a) -> x a
+  mkIEEEMin :: x a -> x (IEEEMin a)
+  getIEEEMin' :: x (IEEEMin a) -> x a
+  mkIEEEMax :: x a -> x (IEEEMax a)
+  getIEEEMax' :: x (IEEEMax a) -> x a
+  mkMinimumNumber :: x a -> x (MinimumNumber a)
+  getMinimumNumber' :: x (MinimumNumber a) -> x a
+  mkMaximumNumber :: x a -> x (MaximumNumber a)
+  getMaximumNumber' :: x (MaximumNumber a) -> x a
+  mkAll :: x Bool -> x All
+  getAll' :: x All -> x Bool
+  mkAny :: x Bool -> x Any
+  getAny' :: x Any -> x Bool
+  mkComplex :: x a -> x a -> x (Complex a)
+  deconstructComplex :: x (Complex a) -> (x a, x a)
 
-class LiftMaybe f a where
-  mkMaybe :: f Bool -> f a -> f (Maybe a)
-  mkJust :: f a -> f (Maybe a)
-  mkNothing :: Default a => f (Maybe a)
-  isJust' :: f (Maybe a) -> f Bool
-  isNothing' :: f (Maybe a) -> f Bool
-  fromJust' :: Default a => f (Maybe a) -> f a
-  fromMaybe' :: f a -> f (Maybe a) -> f a
-  maybe' :: Selectable (f b) => f b -> (f a -> f b) -> f (Maybe a) -> f b
-  fmapMaybe :: (f a -> f b) -> f (Maybe a) -> f (Maybe b)
-  lift2Maybe :: (f a -> f b -> f c) -> f (Maybe a) -> f (Maybe b) -> f (Maybe c)
-  bindMaybe :: f (Maybe a) -> (f a -> f (Maybe b)) -> f (Maybe b)
-  joinMaybe :: f (Maybe (Maybe a)) -> f (Maybe a)
+class LiftMaybe x a where
+  mkMaybe :: x Bool -> x a -> x (Maybe a)
+  mkJust :: x a -> x (Maybe a)
+  mkNothing :: Default a => x (Maybe a)
+  isJust' :: x (Maybe a) -> x Bool
+  isNothing' :: x (Maybe a) -> x Bool
+  fromJust' :: Default a => x (Maybe a) -> x a
+  fromMaybe' :: x a -> x (Maybe a) -> x a
+  maybe' :: Selectable (x b) => x b -> (x a -> x b) -> x (Maybe a) -> x b
+  fmapMaybe :: (x a -> x b) -> x (Maybe a) -> x (Maybe b)
+  lift2Maybe :: (x a -> x b -> x c) -> x (Maybe a) -> x (Maybe b) -> x (Maybe c)
+  bindMaybe :: x (Maybe a) -> (x a -> x (Maybe b)) -> x (Maybe b)
+  joinMaybe :: x (Maybe (Maybe a)) -> x (Maybe a)
 
-  default mkNothing :: (Default a, Broadcast f Bool, Broadcast f a) => f (Maybe a)
+  default mkNothing :: (Default a, Broadcast x Bool, Broadcast x a) => x (Maybe a)
   mkNothing = mkMaybe (broadcast False) (broadcast def)
-  default isNothing' :: Boolean (f Bool) => f (Maybe a) -> f Bool
+  default isNothing' :: Boolean (x Bool) => x (Maybe a) -> x Bool
   isNothing' = complement . isJust'
   {-
-  default maybe' :: (Default a, Selectable (f b), MaskIsLiftedBool f b) => f b -> (f a -> f b) -> f (Maybe a) -> f b
+  default maybe' :: (Default a, Selectable (x b), MaskIsLiftedBool x b) => x b -> (x a -> x b) -> x (Maybe a) -> x b
   maybe' def' f m = select (isJust' m) (f (fromJust' m)) def'
-  default fmapMaybe :: (Default a, LiftMaybe f b) => (f a -> f b) -> f (Maybe a) -> f (Maybe b)
+  default fmapMaybe :: (Default a, LiftMaybe x b) => (x a -> x b) -> x (Maybe a) -> x (Maybe b)
   fmapMaybe f m = mkMaybe (isJust' m) (f (fromJust' m))
-  default lift2Maybe :: (Default a, Default b, Boolean (f Bool), LiftMaybe f b, LiftMaybe f c) => (f a -> f b -> f c) -> f (Maybe a) -> f (Maybe b) -> f (Maybe c)
+  default lift2Maybe :: (Default a, Default b, Boolean (x Bool), LiftMaybe x b, LiftMaybe x c) => (x a -> x b -> x c) -> x (Maybe a) -> x (Maybe b) -> x (Maybe c)
   lift2Maybe f x y = mkMaybe (isJust' x .&. isJust' y) (f (fromJust' x) (fromJust' y))
-  default bindMaybe :: (Default a, Default b, Boolean (f Bool), LiftMaybe f b) => f (Maybe a) -> (f a -> f (Maybe b)) -> f (Maybe b)
+  default bindMaybe :: (Default a, Default b, Boolean (x Bool), LiftMaybe x b) => x (Maybe a) -> (x a -> x (Maybe b)) -> x (Maybe b)
   bindMaybe x f = let y = f (fromJust' x)
                   in mkMaybe (isJust' x .&. isJust' y) (fromJust' y)
-  default joinMaybe :: (Default a, Boolean (f Bool), LiftMaybe f (Maybe a)) => f (Maybe (Maybe a)) -> f (Maybe a)
+  default joinMaybe :: (Default a, Boolean (x Bool), LiftMaybe x (Maybe a)) => x (Maybe (Maybe a)) -> x (Maybe a)
   joinMaybe x = let y = fromJust' x
                 in mkMaybe (isJust' x .&. isJust' y) (fromJust' y)
   -}
@@ -252,93 +252,93 @@ instance LiftMaybe Identity a where
   {-# INLINE bindMaybe #-}
   {-# INLINE joinMaybe #-}
 
-pattern MkTuple2 :: LiftConstructor f => f a0 -> f a1 -> f (a0, a1)
+pattern MkTuple2 :: LiftConstructor x => x a0 -> x a1 -> x (a0, a1)
 pattern MkTuple2 x0 x1 <- (deconstructTuple2 -> (x0, x1)) where
   MkTuple2 = mkTuple2
 {-# COMPLETE MkTuple2 #-}
 
-pattern MkTuple3 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f (a0, a1, a2)
+pattern MkTuple3 :: LiftConstructor x => x a0 -> x a1 -> x a2 -> x (a0, a1, a2)
 pattern MkTuple3 x0 x1 x2 <- (deconstructTuple3 -> (x0, x1, x2)) where
   MkTuple3 = mkTuple3
 {-# COMPLETE MkTuple3 #-}
 
-pattern MkTuple4 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f a3 -> f (a0, a1, a2, a3)
+pattern MkTuple4 :: LiftConstructor x => x a0 -> x a1 -> x a2 -> x a3 -> x (a0, a1, a2, a3)
 pattern MkTuple4 x0 x1 x2 x3 <- (deconstructTuple4 -> (x0, x1, x2, x3)) where
   MkTuple4 = mkTuple4
 {-# COMPLETE MkTuple4 #-}
 
-pattern MkTuple5 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f a3 -> f a4 -> f (a0, a1, a2, a3, a4)
+pattern MkTuple5 :: LiftConstructor x => x a0 -> x a1 -> x a2 -> x a3 -> x a4 -> x (a0, a1, a2, a3, a4)
 pattern MkTuple5 x0 x1 x2 x3 x4 <- (deconstructTuple5 -> (x0, x1, x2, x3, x4)) where
   MkTuple5 = mkTuple5
 {-# COMPLETE MkTuple5 #-}
 
-pattern MkTuple6 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f a3 -> f a4 -> f a5 -> f (a0, a1, a2, a3, a4, a5)
+pattern MkTuple6 :: LiftConstructor x => x a0 -> x a1 -> x a2 -> x a3 -> x a4 -> x a5 -> x (a0, a1, a2, a3, a4, a5)
 pattern MkTuple6 x0 x1 x2 x3 x4 x5 <- (deconstructTuple6 -> (x0, x1, x2, x3, x4, x5)) where
   MkTuple6 = mkTuple6
 {-# COMPLETE MkTuple6 #-}
 
-pattern MkSum :: LiftConstructor f => f a -> f (Sum a)
+pattern MkSum :: LiftConstructor x => x a -> x (Sum a)
 pattern MkSum x <- (getSum' -> x) where
   MkSum = mkSum
 {-# COMPLETE MkSum #-}
 
-pattern MkProduct :: LiftConstructor f => f a -> f (Product a)
+pattern MkProduct :: LiftConstructor x => x a -> x (Product a)
 pattern MkProduct x <- (getProduct' -> x) where
   MkProduct = mkProduct
 {-# COMPLETE MkProduct #-}
 
-pattern MkMin :: LiftConstructor f => f a -> f (Min a)
+pattern MkMin :: LiftConstructor x => x a -> x (Min a)
 pattern MkMin x <- (getMin' -> x) where
   MkMin = mkMin
 {-# COMPLETE MkMin #-}
 
-pattern MkMax :: LiftConstructor f => f a -> f (Max a)
+pattern MkMax :: LiftConstructor x => x a -> x (Max a)
 pattern MkMax x <- (getMax' -> x) where
   MkMax = mkMax
 {-# COMPLETE MkMax #-}
 
-pattern MkIEEEMin :: LiftConstructor f => f a -> f (IEEEMin a)
+pattern MkIEEEMin :: LiftConstructor x => x a -> x (IEEEMin a)
 pattern MkIEEEMin x <- (getIEEEMin' -> x) where
   MkIEEEMin = mkIEEEMin
 {-# COMPLETE MkIEEEMin #-}
 
-pattern MkIEEEMax :: LiftConstructor f => f a -> f (IEEEMax a)
+pattern MkIEEEMax :: LiftConstructor x => x a -> x (IEEEMax a)
 pattern MkIEEEMax x <- (getIEEEMax' -> x) where
   MkIEEEMax = mkIEEEMax
 {-# COMPLETE MkIEEEMax #-}
 
-pattern MkMinimumNumber :: LiftConstructor f => f a -> f (MinimumNumber a)
+pattern MkMinimumNumber :: LiftConstructor x => x a -> x (MinimumNumber a)
 pattern MkMinimumNumber x <- (getMinimumNumber' -> x) where
   MkMinimumNumber = mkMinimumNumber
 {-# COMPLETE MkMinimumNumber #-}
 
-pattern MkMaximumNumber :: LiftConstructor f => f a -> f (MaximumNumber a)
+pattern MkMaximumNumber :: LiftConstructor x => x a -> x (MaximumNumber a)
 pattern MkMaximumNumber x <- (getMaximumNumber' -> x) where
   MkMaximumNumber = mkMaximumNumber
 {-# COMPLETE MkMaximumNumber #-}
 
-pattern MkAll :: LiftConstructor f => f Bool -> f All
+pattern MkAll :: LiftConstructor x => x Bool -> x All
 pattern MkAll x <- (getAll' -> x) where
   MkAll = mkAll
 {-# COMPLETE MkAll #-}
 
-pattern MkAny :: LiftConstructor f => f Bool -> f Any
+pattern MkAny :: LiftConstructor x => x Bool -> x Any
 pattern MkAny x <- (getAny' -> x) where
   MkAny = mkAny
 {-# COMPLETE MkAny #-}
 
-pattern MkComplex :: LiftConstructor f => f a -> f a -> f (Complex a)
+pattern MkComplex :: LiftConstructor x => x a -> x a -> x (Complex a)
 pattern MkComplex x0 x1 <- (deconstructComplex -> (x0, x1)) where
   MkComplex = mkComplex
 {-# COMPLETE MkComplex #-}
 
 -- | SIMD vector types with a statically known number of lanes.
 --
--- @'simdLength' \@f@ returns the number of elements in a vector of type @f a@.
+-- @'simdLength' \@x@ returns the number of elements in a vector of type @x a@.
 type KnownSIMDLength :: (Type -> Type) -> Constraint
-class KnownNat (SIMDLength f) => KnownSIMDLength f where
+class KnownNat (SIMDLength x) => KnownSIMDLength x where
   -- | The number of lanes as a type-level natural.
-  type SIMDLength f :: Natural
+  type SIMDLength x :: Natural
   -- | The number of lanes as a term-level 'Int'. Use with @TypeApplications@: @simdLength \@X4 == 4@.
   simdLength :: Int
 
@@ -348,10 +348,10 @@ instance KnownSIMDLength Identity where
   {-# INLINE simdLength #-}
 
 -- | Low-level interface for reading\/writing SIMD vectors from\/to byte arrays.
-class (KnownSIMDLength f, Prim a) => MultiPrim f a where
-  indexByteArraySIMD# :: ByteArray# -> Int# -> f a
-  readByteArraySIMD# :: MutableByteArray# s -> Int# -> State# s -> (# State# s, f a #)
-  writeByteArraySIMD# :: MutableByteArray# s -> Int# -> f a -> State# s -> State# s
+class (KnownSIMDLength x, Prim a) => MultiPrim x a where
+  indexByteArraySIMD# :: ByteArray# -> Int# -> x a
+  readByteArraySIMD# :: MutableByteArray# s -> Int# -> State# s -> (# State# s, x a #)
+  writeByteArraySIMD# :: MutableByteArray# s -> Int# -> x a -> State# s -> State# s
 
 instance Prim a => MultiPrim Identity a where
   indexByteArraySIMD# = coerce (indexByteArray# @a)
@@ -362,9 +362,9 @@ instance Prim a => MultiPrim Identity a where
   {-# INLINE writeByteArraySIMD# #-}
 
 -- | Low-level interface for reading\/writing SIMD vectors via 'Ptr'.
-class (KnownSIMDLength f, Storable a) => MultiStorable f a where
-  peekElemOffSIMD :: Ptr a -> Int -> IO (f a)
-  pokeElemOffSIMD :: Ptr a -> Int -> f a -> IO ()
+class (KnownSIMDLength x, Storable a) => MultiStorable x a where
+  peekElemOffSIMD :: Ptr a -> Int -> IO (x a)
+  pokeElemOffSIMD :: Ptr a -> Int -> x a -> IO ()
 
 instance Storable a => MultiStorable Identity a where
   peekElemOffSIMD = coerce (peekElemOff @a)
@@ -375,18 +375,18 @@ instance Storable a => MultiStorable Identity a where
 -- | Newtype wrapper that bridges the F-suffixed type classes (e.g. 'NumF', 'EquatableF')
 -- to standard Haskell type classes (e.g. 'Num', 'Eq') via @DerivingVia@.
 type WrappedMulti :: (Type -> Type) -> Type -> Type
-newtype WrappedMulti f a = MkWrappedMulti (f a)
+newtype WrappedMulti x a = MkWrappedMulti (x a)
 
 -- | Maps a type to its corresponding mask type for comparison results.
 --
 -- For scalar types, @Mask a = Bool@.
--- For SIMD vector types, @Mask (f a) = f Bool@ (a vector of booleans).
+-- For SIMD vector types, @Mask (x a) = x Bool@ (a vector of booleans).
 type Mask :: Type -> Type
 type family Mask a
 type instance Mask (Identity a) = Identity Bool
-type instance Mask (WrappedMulti f a) = f Bool
+type instance Mask (WrappedMulti x a) = x Bool
 
-class Mask (f a) ~ f Bool => MaskIsLiftedBool f a
+class Mask (x a) ~ x Bool => MaskIsLiftedBool x a
 instance MaskIsLiftedBool Identity a
 
 -- | Lane-wise conditional selection using a mask.

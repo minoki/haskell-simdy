@@ -161,7 +161,7 @@ instance (SIMDElement a0, SIMDElement a1, SIMDElement a2, SIMDElement a3, SIMDEl
 
 -- | Constraint for element types that support lane-wise equality comparison.
 --
--- @('SIMD' f, 'SIMDEq' a)@ implies @'Equatable' (f a)@.
+-- @('SIMD' x, 'SIMDEq' a)@ implies @'Equatable' (x a)@.
 class ( Eq a
       , SIMDElement a
       , EquatableF X2 a
@@ -191,7 +191,7 @@ instance (SIMDEq a0, SIMDEq a1, SIMDEq a2, SIMDEq a3, SIMDEq a4, SIMDEq a5) => S
 
 -- | Constraint for element types that support lane-wise ordering comparison.
 --
--- @('SIMD' f, 'SIMDOrd' a)@ implies @'Ordered' (f a)@.
+-- @('SIMD' x, 'SIMDOrd' a)@ implies @'Ordered' (x a)@.
 class ( Ord a
       , SIMDEq a
       , OrderedF X2 a
@@ -214,7 +214,7 @@ instance SIMDOrd Double
 
 -- | Constraint for element types that support lane-wise arithmetic ('Num').
 --
--- @('SIMD' f, 'SIMDNum' a)@ implies @'Num' (f a)@.
+-- @('SIMD' x, 'SIMDNum' a)@ implies @'Num' (x a)@.
 class ( Num a
       , SIMDElement a
       , NumF X2 a
@@ -238,7 +238,7 @@ instance SIMDNum Double
 
 -- | Constraint for element types that support lane-wise 'Fractional' operations.
 --
--- @('SIMD' f, 'SIMDFractional' a)@ implies @'Fractional' (f a)@.
+-- @('SIMD' x, 'SIMDFractional' a)@ implies @'Fractional' (x a)@.
 class ( Fractional a
       , SIMDNum a
       , FractionalF X2 a
@@ -254,7 +254,7 @@ instance SIMDFractional Double
 
 -- | Constraint for element types that support lane-wise 'Floating' operations.
 --
--- @('SIMD' f, 'SIMDFloating' a)@ implies @'Floating' (f a)@.
+-- @('SIMD' x, 'SIMDFloating' a)@ implies @'Floating' (x a)@.
 class ( Floating a
       , SIMDFractional a
       , FloatingF X2 a
@@ -270,7 +270,7 @@ instance SIMDFloating Double
 
 -- | Constraint for element types that support lane-wise bitwise logic ('Boolean').
 --
--- @('SIMD' f, 'SIMDBoolean' a)@ implies @'Boolean' (f a)@.
+-- @('SIMD' x, 'SIMDBoolean' a)@ implies @'Boolean' (x a)@.
 class ( Bits a
       , Boolean a
       , SIMDElement a
@@ -293,7 +293,7 @@ instance SIMDBoolean Word64
 
 -- | Constraint for element types that support lane-wise bit shifts ('BitShift').
 --
--- @('SIMD' f, 'SIMDBits' a)@ implies @'BitShift' (f a)@.
+-- @('SIMD' x, 'SIMDBits' a)@ implies @'BitShift' (x a)@.
 class ( Bits a
       , BitShift a
       , SIMDBoolean a
@@ -315,7 +315,7 @@ instance SIMDBits Word64
 
 -- | Constraint for element types that support lane-wise 'MinMax'.
 --
--- @('SIMD' f, 'SIMDMinMax' a)@ implies @'MinMax' (f a)@.
+-- @('SIMD' x, 'SIMDMinMax' a)@ implies @'MinMax' (x a)@.
 class ( MinMax a
       , SIMDElement a
       , MinMax (X2 a)
@@ -338,7 +338,7 @@ instance SIMDMinMax Double
 
 -- | Constraint for element types that support lane-wise FMA in SIMD vectors.
 --
--- @('SIMD' f, 'SIMDFMA' a)@ implies @'FusedMultiplyAdd' (f a)@.
+-- @('SIMD' x, 'SIMDFMA' a)@ implies @'FusedMultiplyAdd' (x a)@.
 class ( FusedMultiplyAdd a
       , SIMDNum a
       , FusedMultiplyAdd (X2 a)
@@ -353,7 +353,7 @@ instance HasFMA => SIMDFMA Double
 
 -- | Constraint for element types whose 'Semigroup' operation can be applied lane-wise.
 --
--- @('SIMD' f, 'SIMDSemigroup' a)@ implies @'Semigroup' (f a)@.
+-- @('SIMD' x, 'SIMDSemigroup' a)@ implies @'Semigroup' (x a)@.
 class ( Semigroup a
       , SIMDElement a
       , Semigroup (X2 a)
@@ -381,7 +381,7 @@ instance (SIMDSemigroup a0, SIMDSemigroup a1, SIMDSemigroup a2, SIMDSemigroup a3
 
 -- | Constraint for element types whose 'Monoid' operation can be applied lane-wise.
 --
--- @('SIMD' f, 'SIMDMonoid' a)@ implies @'Monoid' (f a)@.
+-- @('SIMD' x, 'SIMDMonoid' a)@ implies @'Monoid' (x a)@.
 class ( Monoid a
       , SIMDSemigroup a
       , Monoid (X2 a)
@@ -467,40 +467,40 @@ instance SIMDStorable Word64
 instance SIMDStorable Float
 instance SIMDStorable Double
 
--- | SIMD vector types. @SIMD f@ implies that @f@
+-- | SIMD vector types. @SIMD x@ implies that @x@
 -- supports broadcasting, element-wise lifting, comparison, arithmetic, etc.
-class ( KnownSIMDLength f
-      , LiftConstructor f
-      , BooleanReduction f
-      , PackMask f
-      , forall a. SIMDElement a => Broadcast f a
-      , forall a b. (SIMDElement a, SIMDElement b) => LiftSIMD f a b
-      , forall a b c. (SIMDElement a, SIMDElement b, SIMDElement c) => LiftSIMD2 f a b c
-      , forall a. MaskIsLiftedBool f a
-      , forall a. SIMDElement a => Selectable (f a)
-      , forall a. SIMDElement a => LiftMaybe f a
-      , forall a. SIMDEq a => Equatable (f a)
-      , forall a. SIMDOrd a => Ordered (f a)
-      , forall a. SIMDNum a => Num (f a)
-      , forall a. SIMDFractional a => Fractional (f a)
-      , forall a. SIMDFloating a => Floating (f a)
-      , forall a. SIMDBoolean a => Boolean (f a)
-      , forall a. SIMDBits a => BitShift (f a)
-      , forall a. SIMDMinMax a => MinMax (f a)
-      , forall a. SIMDFMA a => FusedMultiplyAdd (f a)
-      , forall a. SIMDSemigroup a => Semigroup (f a)
-      , forall a. SIMDMonoid a => Monoid (f a)
-      , forall a. SIMDEnumFromZero a => EnumFromZero_ f a
-      , forall a. SIMDEnumFromZero a => NumF f a
-      , forall a. SIMDPrim a => MultiPrim f a
-      , forall a. SIMDStorable a => MultiStorable f a
-      , forall indices a. (SIMDElement a, UnaryShuffle indices f) => UnaryShuffleT indices f a
-      , forall indices a. (SIMDElement a, BinaryShuffle indices f) => BinaryShuffleT indices f a
-      ) => SIMD f where
+class ( KnownSIMDLength x
+      , LiftConstructor x
+      , BooleanReduction x
+      , PackMask x
+      , forall a. SIMDElement a => Broadcast x a
+      , forall a b. (SIMDElement a, SIMDElement b) => LiftSIMD x a b
+      , forall a b c. (SIMDElement a, SIMDElement b, SIMDElement c) => LiftSIMD2 x a b c
+      , forall a. MaskIsLiftedBool x a
+      , forall a. SIMDElement a => Selectable (x a)
+      , forall a. SIMDElement a => LiftMaybe x a
+      , forall a. SIMDEq a => Equatable (x a)
+      , forall a. SIMDOrd a => Ordered (x a)
+      , forall a. SIMDNum a => Num (x a)
+      , forall a. SIMDFractional a => Fractional (x a)
+      , forall a. SIMDFloating a => Floating (x a)
+      , forall a. SIMDBoolean a => Boolean (x a)
+      , forall a. SIMDBits a => BitShift (x a)
+      , forall a. SIMDMinMax a => MinMax (x a)
+      , forall a. SIMDFMA a => FusedMultiplyAdd (x a)
+      , forall a. SIMDSemigroup a => Semigroup (x a)
+      , forall a. SIMDMonoid a => Monoid (x a)
+      , forall a. SIMDEnumFromZero a => EnumFromZero_ x a
+      , forall a. SIMDEnumFromZero a => NumF x a
+      , forall a. SIMDPrim a => MultiPrim x a
+      , forall a. SIMDStorable a => MultiStorable x a
+      , forall indices a. (SIMDElement a, UnaryShuffle indices x) => UnaryShuffleT indices x a
+      , forall indices a. (SIMDElement a, BinaryShuffle indices x) => BinaryShuffleT indices x a
+      ) => SIMD x where
   -- | Reduce all lanes of a SIMD vector using a binary combining function.
   -- The function is applied via recursive halving (splitting the vector in half
   -- and combining until a scalar remains).
-  horizontalFold :: SIMDElement a => (forall g. SIMD g => g a -> g a -> g a) -> f a -> a
+  horizontalFold :: SIMDElement a => (forall xx. SIMD xx => xx a -> xx a -> xx a) -> x a -> a
 instance SIMD Identity where
   horizontalFold _ = runIdentity
   {-# INLINE horizontalFold #-}
@@ -526,21 +526,21 @@ instance SIMD X64 where
 -- | Create a SIMD vector with all lanes set to the same value.
 --
 -- Conceptually, @'broadcast' x = mkX/N/ x x x ... x@.
-broadcast :: (SIMD f, SIMDElement a) => a -> f a
+broadcast :: (SIMD x, SIMDElement a) => a -> x a
 broadcast = I.broadcast
 {-# INLINE broadcast #-}
 
 -- | Apply a scalar function element-wise to a SIMD vector.
 --
 -- In general, the resulting function does not use SIMD instructions.
-liftSIMD :: (SIMD f, SIMDElement a, SIMDElement b) => (a -> b) -> f a -> f b
+liftSIMD :: (SIMD x, SIMDElement a, SIMDElement b) => (a -> b) -> x a -> x b
 liftSIMD = I.liftSIMD
 {-# INLINE [1] liftSIMD #-}
 
 -- | Apply a binary scalar function element-wise to two SIMD vectors.
 --
 -- In general, the resulting function does not use SIMD instructions.
-liftSIMD2 :: (SIMD f, SIMDElement a, SIMDElement b, SIMDElement c) => (a -> b -> c) -> f a -> f b -> f c
+liftSIMD2 :: (SIMD x, SIMDElement a, SIMDElement b, SIMDElement c) => (a -> b -> c) -> x a -> x b -> x c
 liftSIMD2 = I.liftSIMD2
 {-# INLINE [1] liftSIMD2 #-}
 
@@ -548,39 +548,39 @@ liftSIMD2 = I.liftSIMD2
 --
 -- @selectSIMD mask trueVec falseVec@ picks lanes from @trueVec@ where
 -- the mask is true and from @falseVec@ where it is false.
-selectSIMD :: (SIMD f, SIMDElement a)
-           => f Bool -- ^ condition
-           -> f a -- ^ then-expression
-           -> f a -- ^ else-expression
-           -> f a
+selectSIMD :: (SIMD x, SIMDElement a)
+           => x Bool -- ^ condition
+           -> x a -- ^ then-expression
+           -> x a -- ^ else-expression
+           -> x a
 selectSIMD = select
 {-# INLINE selectSIMD #-}
 
 infix 4 ==., /=.
 
-(==.) :: (SIMD f, SIMDEq a) => f a -> f a -> f Bool
+(==.) :: (SIMD x, SIMDEq a) => x a -> x a -> x Bool
 (==.) = (==)
 {-# INLINE (==.) #-}
 
-(/=.) :: (SIMD f, SIMDEq a) => f a -> f a -> f Bool
+(/=.) :: (SIMD x, SIMDEq a) => x a -> x a -> x Bool
 (/=.) = (/=)
 {-# INLINE (/=.) #-}
 
 infix 4 <., <=., >., >=.
 
-(<.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(<.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
 (<.) = (<)
 {-# INLINE (<.) #-}
 
-(<=.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(<=.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
 (<=.) = (<=)
 {-# INLINE (<=.) #-}
 
-(>.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(>.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
 (>.) = (>)
 {-# INLINE (>.) #-}
 
-(>=.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(>=.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
 (>=.) = (>=)
 {-# INLINE (>=.) #-}
 
