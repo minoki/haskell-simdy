@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         ghc: ['9.10', '9.12', '9.14']
-        os: [ubuntu-24.04, macos-15-intel, macos-14, windows-latest]
+        os: [ubuntu-24.04, macos-15-intel, macos-26, windows-latest]
         flags: ['', '--flags no-simd', '--flags haswell', '--flags avx512', '--flags -llvm']
         # Other possible combinations: "haswell -llvm", "avx512 -llvm"
         exclude:
@@ -42,11 +42,11 @@ jobs:
             os: windows-latest
           # AArch64 NEON support requires GHC >= 9.12 (9.8 and 9.10 have a problem with FFI)
           - ghc: '9.10'
-            os: macos-14
+            os: macos-26
           # x86-only features
-          - os: macos-14
+          - os: macos-26
             flags: '--flags haswell'
-          - os: macos-14
+          - os: macos-26
             flags: '--flags avx512'
           # NCG needs GHC 9.12 or later
           - ghc: '9.10'
@@ -59,7 +59,7 @@ jobs:
           brew install llvm@15
           echo "OPT=$(brew --prefix llvm@15)/bin/opt" >> "${GITHUB_ENV}"
           echo "LLC=$(brew --prefix llvm@15)/bin/llc" >> "${GITHUB_ENV}"
-        if: ${{ (matrix.os == 'macos-15-intel' || matrix.os == 'macos-14') && (matrix.ghc == '9.10' || matrix.ghc == '9.12' || matrix.ghc == '9.14') }}
+        if: ${{ (matrix.os == 'macos-15-intel' || matrix.os == 'macos-26') && (matrix.ghc == '9.10' || matrix.ghc == '9.12' || matrix.ghc == '9.14') }}
 
       - name: Install LLVM 15 with APT
         run: |
