@@ -18,13 +18,13 @@ module Data.Simdy.Internal.VL256
   , liftSIMD2
   , selectSIMD
   , SIMDEq
-  , (==^)
-  , (/=^)
+  , (==.)
+  , (/=.)
   , SIMDOrd
-  , (<^)
-  , (<=^)
-  , (>^)
-  , (>=^)
+  , (<.)
+  , (<=.)
+  , (>.)
+  , (>=.)
   , SIMDNum
   , SIMDFractional
   , SIMDFloating
@@ -556,33 +556,33 @@ selectSIMD :: (SIMD f, SIMDElement a)
 selectSIMD = select
 {-# INLINE selectSIMD #-}
 
-infix 4 ==^, /=^
+infix 4 ==., /=.
 
-(==^) :: (SIMD f, SIMDEq a) => f a -> f a -> f Bool
-(==^) = (==)
-{-# INLINE (==^) #-}
+(==.) :: (SIMD f, SIMDEq a) => f a -> f a -> f Bool
+(==.) = (==)
+{-# INLINE (==.) #-}
 
-(/=^) :: (SIMD f, SIMDEq a) => f a -> f a -> f Bool
-(/=^) = (/=)
-{-# INLINE (/=^) #-}
+(/=.) :: (SIMD f, SIMDEq a) => f a -> f a -> f Bool
+(/=.) = (/=)
+{-# INLINE (/=.) #-}
 
-infix 4 <^, <=^, >^, >=^
+infix 4 <., <=., >., >=.
 
-(<^) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
-(<^) = (<)
-{-# INLINE (<^) #-}
+(<.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(<.) = (<)
+{-# INLINE (<.) #-}
 
-(<=^) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
-(<=^) = (<=)
-{-# INLINE (<=^) #-}
+(<=.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(<=.) = (<=)
+{-# INLINE (<=.) #-}
 
-(>^) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
-(>^) = (>)
-{-# INLINE (>^) #-}
+(>.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(>.) = (>)
+{-# INLINE (>.) #-}
 
-(>=^) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
-(>=^) = (>=)
-{-# INLINE (>=^) #-}
+(>=.) :: (SIMD f, SIMDOrd a) => f a -> f a -> f Bool
+(>=.) = (>=)
+{-# INLINE (>=.) #-}
 
 -- | @UnaryShuffle indices x@ says that @indices@ is a valid unary shuffle for
 -- the vector type @x@, for every element type supported by the backend.

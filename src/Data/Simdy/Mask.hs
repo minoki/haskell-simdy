@@ -4,7 +4,7 @@
 -- SIMD comparisons return a 'Mask' (a vector of booleans) rather than a single 'Bool'.
 -- Use 'selectSIMD' to choose lanes based on a mask, or 'Boolean' operators to combine masks.
 --
--- The @(==^)@, @(/=^)@, @(\<^)@, @(\<=^)@, @(>^)@, @(>=^)@ operators are
+-- The @(==.)@, @(/=.)@, @(\<.)@, @(\<=.)@, @(>.)@, @(>=.)@ operators are
 -- convenience wrappers that avoid name clashes with "Prelude".
 module Data.Simdy.Mask
   ( -- * Boolean algebra on masks
@@ -16,14 +16,14 @@ module Data.Simdy.Mask
   , Selectable (..)
     -- * Equality comparison
   , Equatable (..)
-  , (==^)
-  , (/=^)
+  , (==.)
+  , (/=.)
     -- * Ordering comparison
   , Ordered (..)
-  , (<^)
-  , (<=^)
-  , (>^)
-  , (>=^)
+  , (<.)
+  , (<=.)
+  , (>.)
+  , (>=.)
     -- * Conversion from/to integral types
   , PackMask (..)
   , maskToWord8

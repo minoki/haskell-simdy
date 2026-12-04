@@ -94,14 +94,14 @@ Equality and comparisons are handled by the `SIMDEq` and `SIMDOrd` classes. Comp
 module Data.Simdy where
 
 class SIMDElement a => SIMDEq a
-(==^) :: (SIMD x, SIMDEq a) => x a -> x a -> x Bool
-(/=^) :: (SIMD x, SIMDEq a) => x a -> x a -> x Bool
+(==.) :: (SIMD x, SIMDEq a) => x a -> x a -> x Bool
+(/=.) :: (SIMD x, SIMDEq a) => x a -> x a -> x Bool
 
 class SIMDEq a => SIMDOrd a
-(<^) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
-(<=^) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
-(>^) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
-(>=^) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
+(<.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
+(<=.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
+(>.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
+(>=.) :: (SIMD x, SIMDOrd a) => x a -> x a -> x Bool
 ```
 
 For arithmetic operations, the standard type classes `Num`, `Fractional`, and `Floating` can be used when the element type is an instance of `SIMDNum`, `SIMDFractional`, and `SIMDFloating`, respectively.
