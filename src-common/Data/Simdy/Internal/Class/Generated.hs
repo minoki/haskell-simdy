@@ -13,6 +13,7 @@ class PackX2 x a where
 pattern MkX2 :: PackX2 x a => a -> a -> x a
 pattern MkX2 x0 x1 <- (unpackX2 -> (x0, x1)) where
   MkX2 = mkX2
+{-# COMPLETE MkX2 #-}
 -- | Construct a 2-lane vector from a tuple of elements.
 packX2 :: PackX2 x a => (a, a) -> x a
 packX2 (a0, a1) = mkX2 a0 a1
@@ -36,6 +37,7 @@ class PackX4 x a where
 pattern MkX4 :: PackX4 x a => a -> a -> a -> a -> x a
 pattern MkX4 x0 x1 x2 x3 <- (unpackX4 -> (x0, x1, x2, x3)) where
   MkX4 = mkX4
+{-# COMPLETE MkX4 #-}
 -- | Construct a 4-lane vector from a tuple of elements.
 packX4 :: PackX4 x a => (a, a, a, a) -> x a
 packX4 (a0, a1, a2, a3) = mkX4 a0 a1 a2 a3
@@ -59,6 +61,7 @@ class PackX8 x a where
 pattern MkX8 :: PackX8 x a => a -> a -> a -> a -> a -> a -> a -> a -> x a
 pattern MkX8 x0 x1 x2 x3 x4 x5 x6 x7 <- (unpackX8 -> (x0, x1, x2, x3, x4, x5, x6, x7)) where
   MkX8 = mkX8
+{-# COMPLETE MkX8 #-}
 -- | Construct a 8-lane vector from a tuple of elements.
 packX8 :: PackX8 x a => (a, a, a, a, a, a, a, a) -> x a
 packX8 (a0, a1, a2, a3, a4, a5, a6, a7) = mkX8 a0 a1 a2 a3 a4 a5 a6 a7
@@ -82,6 +85,7 @@ class PackX16 x a where
 pattern MkX16 :: PackX16 x a => a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> x a
 pattern MkX16 x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 <- (unpackX16 -> (x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15)) where
   MkX16 = mkX16
+{-# COMPLETE MkX16 #-}
 -- | Construct a 16-lane vector from a tuple of elements.
 packX16 :: PackX16 x a => (a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a) -> x a
 packX16 (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15) = mkX16 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15
@@ -105,6 +109,7 @@ class PackX32 x a where
 pattern MkX32 :: PackX32 x a => a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> x a
 pattern MkX32 x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 <- (unpackX32 -> (x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31)) where
   MkX32 = mkX32
+{-# COMPLETE MkX32 #-}
 -- | Construct a 32-lane vector from a tuple of elements.
 packX32 :: PackX32 x a => (a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a) -> x a
 packX32 (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31) = mkX32 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 a31
@@ -128,6 +133,7 @@ class PackX64 x a where
 pattern MkX64 :: PackX64 x a => a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> a -> x a
 pattern MkX64 x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 x32 x33 x34 x35 x36 x37 x38 x39 x40 x41 x42 x43 x44 x45 x46 x47 x48 x49 x50 x51 x52 x53 x54 x55 x56 x57 x58 x59 x60 x61 x62 x63 <- (unpackX64 -> (x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36, x37, x38, x39, x40, x41, x42, x43, x44, x45, x46, x47, x48, x49, x50, x51, x52, x53, x54, x55, x56, x57, x58, x59, x60, x61, x62, x63)) where
   MkX64 = mkX64
+{-# COMPLETE MkX64 #-}
 -- | Construct a 64-lane vector from a tuple of elements.
 packX64 :: PackX64 x a => (a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a) -> x a
 packX64 (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35, a36, a37, a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48, a49, a50, a51, a52, a53, a54, a55, a56, a57, a58, a59, a60, a61, a62, a63) = mkX64 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 a31 a32 a33 a34 a35 a36 a37 a38 a39 a40 a41 a42 a43 a44 a45 a46 a47 a48 a49 a50 a51 a52 a53 a54 a55 a56 a57 a58 a59 a60 a61 a62 a63

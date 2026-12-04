@@ -255,66 +255,82 @@ instance LiftMaybe Identity a where
 pattern MkTuple2 :: LiftConstructor f => f a0 -> f a1 -> f (a0, a1)
 pattern MkTuple2 x0 x1 <- (deconstructTuple2 -> (x0, x1)) where
   MkTuple2 = mkTuple2
+{-# COMPLETE MkTuple2 #-}
 
 pattern MkTuple3 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f (a0, a1, a2)
 pattern MkTuple3 x0 x1 x2 <- (deconstructTuple3 -> (x0, x1, x2)) where
   MkTuple3 = mkTuple3
+{-# COMPLETE MkTuple3 #-}
 
 pattern MkTuple4 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f a3 -> f (a0, a1, a2, a3)
 pattern MkTuple4 x0 x1 x2 x3 <- (deconstructTuple4 -> (x0, x1, x2, x3)) where
   MkTuple4 = mkTuple4
+{-# COMPLETE MkTuple4 #-}
 
 pattern MkTuple5 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f a3 -> f a4 -> f (a0, a1, a2, a3, a4)
 pattern MkTuple5 x0 x1 x2 x3 x4 <- (deconstructTuple5 -> (x0, x1, x2, x3, x4)) where
   MkTuple5 = mkTuple5
+{-# COMPLETE MkTuple5 #-}
 
 pattern MkTuple6 :: LiftConstructor f => f a0 -> f a1 -> f a2 -> f a3 -> f a4 -> f a5 -> f (a0, a1, a2, a3, a4, a5)
 pattern MkTuple6 x0 x1 x2 x3 x4 x5 <- (deconstructTuple6 -> (x0, x1, x2, x3, x4, x5)) where
   MkTuple6 = mkTuple6
+{-# COMPLETE MkTuple6 #-}
 
 pattern MkSum :: LiftConstructor f => f a -> f (Sum a)
 pattern MkSum x <- (getSum' -> x) where
   MkSum = mkSum
+{-# COMPLETE MkSum #-}
 
 pattern MkProduct :: LiftConstructor f => f a -> f (Product a)
 pattern MkProduct x <- (getProduct' -> x) where
   MkProduct = mkProduct
+{-# COMPLETE MkProduct #-}
 
 pattern MkMin :: LiftConstructor f => f a -> f (Min a)
 pattern MkMin x <- (getMin' -> x) where
   MkMin = mkMin
+{-# COMPLETE MkMin #-}
 
 pattern MkMax :: LiftConstructor f => f a -> f (Max a)
 pattern MkMax x <- (getMax' -> x) where
   MkMax = mkMax
+{-# COMPLETE MkMax #-}
 
 pattern MkIEEEMin :: LiftConstructor f => f a -> f (IEEEMin a)
 pattern MkIEEEMin x <- (getIEEEMin' -> x) where
   MkIEEEMin = mkIEEEMin
+{-# COMPLETE MkIEEEMin #-}
 
 pattern MkIEEEMax :: LiftConstructor f => f a -> f (IEEEMax a)
 pattern MkIEEEMax x <- (getIEEEMax' -> x) where
   MkIEEEMax = mkIEEEMax
+{-# COMPLETE MkIEEEMax #-}
 
 pattern MkMinimumNumber :: LiftConstructor f => f a -> f (MinimumNumber a)
 pattern MkMinimumNumber x <- (getMinimumNumber' -> x) where
   MkMinimumNumber = mkMinimumNumber
+{-# COMPLETE MkMinimumNumber #-}
 
 pattern MkMaximumNumber :: LiftConstructor f => f a -> f (MaximumNumber a)
 pattern MkMaximumNumber x <- (getMaximumNumber' -> x) where
   MkMaximumNumber = mkMaximumNumber
+{-# COMPLETE MkMaximumNumber #-}
 
 pattern MkAll :: LiftConstructor f => f Bool -> f All
 pattern MkAll x <- (getAll' -> x) where
   MkAll = mkAll
+{-# COMPLETE MkAll #-}
 
 pattern MkAny :: LiftConstructor f => f Bool -> f Any
 pattern MkAny x <- (getAny' -> x) where
   MkAny = mkAny
+{-# COMPLETE MkAny #-}
 
 pattern MkComplex :: LiftConstructor f => f a -> f a -> f (Complex a)
 pattern MkComplex x0 x1 <- (deconstructComplex -> (x0, x1)) where
   MkComplex = mkComplex
+{-# COMPLETE MkComplex #-}
 
 -- | SIMD vector types with a statically known number of lanes.
 --

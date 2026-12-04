@@ -1603,6 +1603,7 @@ main = do
                         ,"pattern MkX" ++ show n ++ " :: PackX" ++ show n ++ " x a => " ++ concat (replicate n "a -> ") ++ "x a"
                         ,"pattern MkX" ++ show n ++ concat [" x" ++ show i | i <- [0..n-1]] ++ " <- (unpackX" ++ show n ++ " -> " ++ parens (commaSep ["x" ++ show i | i <- [0..n-1]]) ++ ") where"
                         ,"  MkX" ++ show n ++ " = mkX" ++ show n
+                        ,"{-# COMPLETE MkX" ++ show n ++ " #-}"
                         ,"-- | Construct a " ++ show n ++ "-lane vector from a tuple of elements."
                         ,"packX" ++ show n ++ " :: PackX" ++ show n ++ " x a => (" ++ commaSep (replicate n "a") ++ ") -> x a"
                         ,"packX" ++ show n ++ " (" ++ commaSep ["a" ++ show i | i <- [0..n-1]] ++ ") = mkX" ++ show n ++ concat [" a" ++ show i | i <- [0..n-1]]
