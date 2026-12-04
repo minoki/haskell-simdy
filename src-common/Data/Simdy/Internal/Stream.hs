@@ -70,7 +70,7 @@ mapMD_ vf f = consume . mapMD vf f
 {-# INLINE_FUSED zipWithMD #-}
 zipWithMD :: forall x m a b c. Monad m => (x a -> x b -> m (x c)) -> (a -> b -> m c) -> Stream m x a -> Stream m x b -> Stream m x c
 zipWithMD vf f (MkStream vg g init0 n0) (MkStream vh h init1 n1)
-  = MkStream multiStep step (init0, init1) (min n0 n1)
+  = MkStream multiStep step (init0, init1) (min_PHASE0 n0 n1)
   where
     {-# INLINE_INNER multiStep #-}
     multiStep (s0, s1) = do (s0', a) <- vg s0
@@ -92,7 +92,7 @@ zipWithMD_ vf f a b = consume (zipWithMD vf f a b)
 {-# INLINE_FUSED zipWith3MD #-}
 zipWith3MD :: forall x m a b c d. Monad m => (x a -> x b -> x c -> m (x d)) -> (a -> b -> c -> m d) -> Stream m x a -> Stream m x b -> Stream m x c -> Stream m x d
 zipWith3MD vf f (MkStream vg0 g0 init0 n0) (MkStream vg1 g1 init1 n1) (MkStream vg2 g2 init2 n2)
-  = MkStream multiStep step (init0, init1, init2) (min n0 (min n1 n2))
+  = MkStream multiStep step (init0, init1, init2) (min_PHASE0 n0 (min_PHASE0 n1 n2))
   where
     {-# INLINE_INNER multiStep #-}
     multiStep (s0, s1, s2) = do (s0', a0) <- vg0 s0
@@ -265,3 +265,8 @@ enumFromStepN i0 s !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` 
 {-# INLINE_FUSED lift #-}
 lift :: forall x m a. Monad m => Stream Identity x a -> Stream m x a
 lift (MkStream multiStep step s0 n) = MkStream (pure . runIdentity . multiStep) (pure . runIdentity . step) s0 n
+
+-- | A utility function to avoid unwanted code transformation
+min_PHASE0 :: Int -> Int -> Int
+min_PHASE0 = Prelude.min
+{-# INLINE [0] min_PHASE0 #-}
