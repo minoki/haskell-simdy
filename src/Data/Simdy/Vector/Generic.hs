@@ -200,7 +200,7 @@ zipWith f = \as bs -> unstream (Stream.zipWithD (f @x) (coerce (f @Identity)) (s
 
 -- | Element-wise combination of two vectors.
 {-# INLINE zipWithD #-}
-zipWithD :: forall x v a b c. (SIMDVector v x a, SIMDVector v x b, SIMDVector v x c, LiftConstructor x)
+zipWithD :: forall x v a b c. (SIMDVector v x a, SIMDVector v x b, SIMDVector v x c)
          => (x a -> x b -> x c) -> (a -> b -> c)
          -> v a -> v b -> v c
 zipWithD vf f = \as bs -> unstream (Stream.zipWithD vf f (stream as) (stream bs))
@@ -277,7 +277,7 @@ izipWithD vf f = \as bs -> unstream (Stream.zipWithD (\t -> case deconstructTupl
 
 -- | Indexed element-wise combination of three vectors.
 {-# INLINE izipWith3 #-}
-izipWith3 :: forall x v i a b c d. (SIMD x, SIMDVector v x a, SIMDVector v x b, SIMDVector v x c, SIMDVector v x d, EnumFromZero x i)
+izipWith3 :: forall x v i a b c d. (SIMD x, SIMDVector v x a, SIMDVector v x b, SIMDVector v x c, SIMDVector v x d, SIMDEnumFromZero i)
           => (forall xx. SIMD xx => xx i -> xx a -> xx b -> xx c -> xx d)
           -> v a -> v b -> v c -> v d
 izipWith3 f = \as bs cs -> unstream (Stream.zipWith3D (\t -> case deconstructTuple2 t of (i, a) -> f @x i a) (\(i, a) -> coerce (f @Identity) i a) (Stream.indexed $ stream as) (stream bs) (stream cs))
