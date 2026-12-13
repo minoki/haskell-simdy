@@ -251,7 +251,7 @@ enumFromN i0 !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` broadc
 -- | Generate @n@ values with a given step: @[i0, i0+s, i0+2*s, ...]@.
 {-# INLINE_FUSED enumFromStepN #-}
 enumFromStepN :: forall x m a. (Monad m, EnumFromZero x a) => a -> a -> Int -> Stream m x a
-enumFromStepN i0 s !n = MkStream multiStep step (i0, enumFromZero @x @a `plusF` broadcast i0) n
+enumFromStepN i0 s !n = MkStream multiStep step (i0, (broadcast s `timesF` enumFromZero @x @a) `plusF` broadcast i0) n
   where
     {-# INLINE_INNER multiStep #-}
     multiStep (!i, !k) = do let !i' = i + s * fromIntegral (simdLength @x)
