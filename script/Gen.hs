@@ -35,7 +35,7 @@ gen :: Int -> Int -> [String]
 gen !vecCount !maxBits
   = ["-- | @'" ++ tyCon ++ "' a@ is a fixed-length vector of length " ++ show vecCount ++ "."
     ,"--"
-    ,"-- Conceptually, @data '" ++ tyCon ++ "' a = Mk" ++ tyCon ++ concat (replicate vecCount " !a") ++ "@."
+    ,"-- Conceptually, @data '" ++ tyCon ++ "' a = 'Mk" ++ tyCon ++ "'" ++ concat (replicate vecCount " !a") ++ "@."
     ,"--"
     ,"-- You can access the elements by 'mk" ++ tyCon ++ "', 'pack" ++ tyCon ++ "' and 'unpack" ++ tyCon ++ "'."
     ,"data family " ++ tyCon ++ " a"

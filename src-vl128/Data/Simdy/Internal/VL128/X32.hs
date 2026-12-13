@@ -36,7 +36,7 @@ import           Prelude hiding (not, (&&), (||), (==), (<), (<=), (>), (>=), mi
 import qualified Prelude
 -- | @'X32' a@ is a fixed-length vector of length 32.
 --
--- Conceptually, @data 'X32' a = MkX32 !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a@.
+-- Conceptually, @data 'X32' a = 'MkX32' !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a@.
 --
 -- You can access the elements by 'mkX32', 'packX32' and 'unpackX32'.
 data family X32 a

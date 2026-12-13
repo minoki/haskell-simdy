@@ -34,7 +34,7 @@ import           Prelude hiding (not, (&&), (||), (==), (<), (<=), (>), (>=), mi
 import qualified Prelude
 -- | @'X4' a@ is a fixed-length vector of length 4.
 --
--- Conceptually, @data 'X4' a = MkX4 !a !a !a !a@.
+-- Conceptually, @data 'X4' a = 'MkX4' !a !a !a !a@.
 --
 -- You can access the elements by 'mkX4', 'packX4' and 'unpackX4'.
 data family X4 a

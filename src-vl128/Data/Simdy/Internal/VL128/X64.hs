@@ -36,7 +36,7 @@ import           Prelude hiding (not, (&&), (||), (==), (<), (<=), (>), (>=), mi
 import qualified Prelude
 -- | @'X64' a@ is a fixed-length vector of length 64.
 --
--- Conceptually, @data 'X64' a = MkX64 !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a@.
+-- Conceptually, @data 'X64' a = 'MkX64' !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a@.
 --
 -- You can access the elements by 'mkX64', 'packX64' and 'unpackX64'.
 data family X64 a

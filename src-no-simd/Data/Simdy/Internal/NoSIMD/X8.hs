@@ -34,7 +34,7 @@ import           Prelude hiding (not, (&&), (||), (==), (<), (<=), (>), (>=), mi
 import qualified Prelude
 -- | @'X8' a@ is a fixed-length vector of length 8.
 --
--- Conceptually, @data 'X8' a = MkX8 !a !a !a !a !a !a !a !a@.
+-- Conceptually, @data 'X8' a = 'MkX8' !a !a !a !a !a !a !a !a@.
 --
 -- You can access the elements by 'mkX8', 'packX8' and 'unpackX8'.
 data family X8 a

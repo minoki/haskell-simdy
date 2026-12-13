@@ -37,7 +37,7 @@ import           Prelude hiding (not, (&&), (||), (==), (<), (<=), (>), (>=), mi
 import qualified Prelude
 -- | @'X16' a@ is a fixed-length vector of length 16.
 --
--- Conceptually, @data 'X16' a = MkX16 !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a@.
+-- Conceptually, @data 'X16' a = 'MkX16' !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a !a@.
 --
 -- You can access the elements by 'mkX16', 'packX16' and 'unpackX16'.
 data family X16 a

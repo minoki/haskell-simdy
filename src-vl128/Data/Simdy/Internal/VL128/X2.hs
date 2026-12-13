@@ -36,7 +36,7 @@ import           Prelude hiding (not, (&&), (||), (==), (<), (<=), (>), (>=), mi
 import qualified Prelude
 -- | @'X2' a@ is a fixed-length vector of length 2.
 --
--- Conceptually, @data 'X2' a = MkX2 !a !a@.
+-- Conceptually, @data 'X2' a = 'MkX2' !a !a@.
 --
 -- You can access the elements by 'mkX2', 'packX2' and 'unpackX2'.
 data family X2 a
