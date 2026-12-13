@@ -1,0 +1,53 @@
+name: Prepare release
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  release:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: haskell-actions/setup@v2
+        name: Setup Haskell
+        with:
+          ghc-version: '9.14.2'
+
+      - name: Configure
+        run: cabal configure --flags "no-simd -llvm" --enable-test --enable-benchmarks
+
+      - name: Build
+        run: cabal build all
+
+      - name: Test
+        run: cabal test all
+
+      - name: Archive
+        run: cabal sdist ./simdy.cabal
+
+      - name: Upload
+        uses: actions/upload-artifact@v6
+        with:
+          name: archive
+          path: |
+            dist-newstyle/sdist/simdy-*.tar.gz
+
+      - name: Make a release
+        run: |
+          gh release create "${{ github.ref_name }}" --draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+
+      - name: Attach the tarball to the release
+        run: |
+          gh release upload "${{ github.ref_name }}" dist-newstyle/sdist/simdy-*.tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
