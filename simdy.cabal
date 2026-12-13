@@ -34,6 +34,10 @@ extra-source-files: cbits/mask.h
 --     * NCG spill issue: https://gitlab.haskell.org/ghc/ghc/-/issues/26411, fixed in 9.14.2
 --     * Stack alignment issue on x86: https://gitlab.haskell.org/ghc/ghc/-/issues/26595, https://gitlab.haskell.org/ghc/ghc/-/issues/26822, fixed in 9.14.2
 
+source-repository head
+    type:     git
+    location: https://github.com/minoki/haskell-simdy.git
+
 flag no-simd
     description: Don't use native vector types
     manual: True
@@ -155,6 +159,7 @@ library vl128-c
                       cbits/int_minmax_vl128.c
                       cbits/mask_vl128.c
                       cbits/select_vl128.c
+    default-language: GHC2021
 
 library vl128
     import:           warnings
@@ -176,7 +181,7 @@ library vl128
                       simdy:common,
                       simdy:vl128-c
     if impl(ghc >= 9.12)
-        build-depends: ghc-experimental
+        build-depends: ghc-experimental >=9.1200 && <11
     hs-source-dirs:   src-vl128
     default-language: GHC2021
 
@@ -211,6 +216,7 @@ library vl256-c
                       cbits/int_minmax_vl256.c
                       cbits/mask_vl256.c
                       cbits/select_vl256.c
+    default-language: GHC2021
     if !(arch(i386) || arch(x86_64))
         buildable: False
 
@@ -234,7 +240,7 @@ library vl256
                       simdy:vl128,
                       simdy:vl256-c
     if impl(ghc >= 9.12)
-        build-depends: ghc-experimental
+        build-depends: ghc-experimental >=9.1200 && <11
     hs-source-dirs:   src-vl256
     default-language: GHC2021
 
@@ -257,6 +263,7 @@ library vl512-c
                       cbits/int_compare_vl512.c
                       cbits/int_minmax_vl512.c
                       cbits/select_vl512.c
+    default-language: GHC2021
     if !(arch(i386) || arch(x86_64))
         buildable: False
 
@@ -280,7 +287,7 @@ library vl512
                       simdy:vl256,
                       simdy:vl512-c
     if impl(ghc >= 9.12)
-        build-depends: ghc-experimental
+        build-depends: ghc-experimental >=9.1200 && <11
     hs-source-dirs:   src-vl512
     default-language: GHC2021
 
@@ -306,7 +313,7 @@ library plugin
                       ghc >=9.10 && <10.1,
                       ghc-tcplugin-api >=0.19 && <0.21
     if impl(ghc >= 9.12)
-        build-depends: ghc-experimental
+        build-depends: ghc-experimental >=9.1200 && <11
     hs-source-dirs:   src-plugin
     default-language: GHC2021
 
@@ -398,7 +405,6 @@ test-suite shuffle-test
                       tasty ^>=1.5.3,
                       tasty-quickcheck ^>=0.11.1,
                       tasty-hunit ^>=0.10.2
-    ghc-options:      -dlint
 
     if flag(llvm)
         ghc-options: -fllvm
