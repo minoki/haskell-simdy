@@ -112,10 +112,24 @@ jobs:
         run: |
           # Run each test executable of the local packages under SDE (emulating Skylake-SP: AVX-512 F/CD/BW/DQ/VL).
           # Information about the test suites is taken from plan.json, which was updated by the build step.
-          sde=$SDE_PATH/sde64
+          sde_dir=$SDE_PATH
           if [[ "$RUNNER_OS" == Windows ]]; then
-            sde=$(cygpath -u "$SDE_PATH")/sde64
+            sde_dir=$(cygpath -u "$SDE_PATH")
           fi
+          # The Linux kit provides sde64, while the Windows kit provides sde.exe (which handles 64-bit programs).
+          sde=
+          for candidate in sde64 sde64.exe sde.exe sde; do
+            if [[ -f "$sde_dir/$candidate" ]]; then
+              sde=$sde_dir/$candidate
+              break
+            fi
+          done
+          if [[ -z "$sde" ]]; then
+            echo "::error::SDE executable not found in $sde_dir"
+            ls -l "$sde_dir"
+            exit 1
+          fi
+          echo "Using $sde"
           status=0
           count=0
           while IFS=$'\t' read -r name bin dir; do
