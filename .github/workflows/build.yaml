@@ -100,4 +100,40 @@ jobs:
       - name: Test
         run: cabal test all ${{ matrix.flags }}
         if: ${{ matrix.flags != '--flags avx512' }}
-        # AVX-512 may not be available on the runner
+
+      # AVX-512 may not be available on the runner, so use Intel SDE to emulate it.
+      # Intel SDE supports only Linux and Windows.
+      - name: Setup Intel SDE
+        uses: petarpetrovt/setup-sde@v7.0
+        if: ${{ matrix.flags == '--flags avx512' && runner.os != 'macOS' }}
+
+      - name: Test with Intel SDE
+        shell: bash
+        run: |
+          # Run each test executable of the local packages under SDE (emulating Skylake-SP: AVX-512 F/CD/BW/DQ/VL).
+          # Information about the test suites is taken from plan.json, which was updated by the build step.
+          sde=$SDE_PATH/sde64
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            sde=$(cygpath -u "$SDE_PATH")/sde64
+          fi
+          status=0
+          count=0
+          while IFS=$'\t' read -r name bin dir; do
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              bin=$(cygpath -u "$bin")
+              dir=$(cygpath -u "$dir")
+            fi
+            echo "::group::$name"
+            count=$((count + 1))
+            if ! (cd "$dir" && "$sde" -skx -- "$bin"); then
+              echo "::error::$name failed"
+              status=1
+            fi
+            echo "::endgroup::"
+          done < <(jq -r '."install-plan"[] | select(.style == "local" and ((."component-name" // "") | startswith("test:"))) | [."pkg-name" + ":" + ."component-name", ."bin-file", ."pkg-src".path] | @tsv' dist-newstyle/cache/plan.json | tr -d '\r')
+          if [[ $count -eq 0 ]]; then
+            echo "::error::No test suites found"
+            exit 1
+          fi
+          exit $status
+        if: ${{ matrix.flags == '--flags avx512' && runner.os != 'macOS' }}
