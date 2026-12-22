@@ -14,6 +14,7 @@ import           Data.Simdy.FMA
 import           Data.Simdy.Horizontal
 import           Data.Simdy.Shuffle
 import qualified Data.Simdy.Vector.Class as SV
+import qualified Data.Simdy.Vector.Unboxed as SV (SIMDUnbox)
 import qualified Data.Vector.Unboxed as VU
 import qualified Data.Vector.Unboxed.Mutable as VUM
 import           GHC.TypeNats
@@ -337,7 +338,7 @@ matMulBlockSIMD _ !lB !mB !nB (MkMat !a) (MkMat !b) = MkMat $ VU.create $ do
 {-# SPECIALIZE matMulBlockSIMD :: forall l m n. (KnownNat l, KnownNat m, KnownNat n) => Proxy X8 -> Int -> Int -> Int -> Mat l m Double -> Mat m n Double -> Mat l n Double #-}
 {-# SPECIALIZE matMulBlockSIMD :: forall l m n. (KnownNat l, KnownNat m, KnownNat n) => Proxy X16 -> Int -> Int -> Int -> Mat l m Double -> Mat m n Double -> Mat l n Double #-}
 
-matMulBlockSIMDX8 :: forall l m n a. (SIMD X8, KnownNat l, KnownNat m, KnownNat n, SV.MultiUnbox X8 a, SIMDNum a, a ~ Float) => Int -> Int -> Int -> Mat l m a -> Mat m n a -> Mat l n a
+matMulBlockSIMDX8 :: forall l m n a. (SIMD X8, KnownNat l, KnownNat m, KnownNat n, SV.SIMDUnbox a, SIMDNum a) => Int -> Int -> Int -> Mat l m a -> Mat m n a -> Mat l n a
 matMulBlockSIMDX8 !lB !mB !nB (MkMat !a) (MkMat !b) = MkMat $ VU.create $ do
   let l, m, n, simdLen :: Int
       !l = fromIntegral (natVal (Proxy @l))
